@@ -17,6 +17,8 @@ import TypingEffect from '@/components/ui/TypingEffect.astro';
 import { getFeaturedContent } from '@/lib/page-content';
 import { withLocaleFallback } from '@/lib/locale-fallback';
 import { getPostUrl } from '@/lib/blog';
+import { Picture } from 'astro:assets';
+import aboutExpandBackground from '@/assets/index/firestone-glitch-background.png';
 
 const { projects: projectItems, posts: blogItems } = await getFeaturedContent(locale);
 const featuredProjects = projectItems
@@ -92,7 +94,20 @@ const posts = blogItems
   >
     <div class="about-expand-shell max-w-8xl mx-auto px-6">
       <div class="about-expand-window relative">
-        <div class="about-expand-surface" aria-hidden="true"></div>
+        <div class="about-expand-surface" aria-hidden="true">
+          <Picture
+            src={aboutExpandBackground}
+            alt=""
+            formats={['avif', 'webp']}
+            fallbackFormat="webp"
+            widths={[720, 1440, 1920]}
+            sizes="100vw"
+            quality={80}
+            class="about-expand-image"
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
         <div class="about-expand-content relative">
           <div class="grid gap-12 lg:grid-cols-2">
             <div class="flex flex-col justify-center">
@@ -211,22 +226,26 @@ const posts = blogItems
 
     .about-expand-surface {
       position: absolute;
-      /* Grow out of the max-w-8xl + px-6 content box: the surface is 100% of
-         that column when contracted and reaches the full viewport width at
-         full progress. */
-      top: calc(-1 * var(--about-expand-peek) * var(--about-expand-progress));
-      bottom: calc(-1 * var(--about-expand-peek) * var(--about-expand-progress));
+      /* Keep the surface at viewport size and contract it with transforms so
+         scroll updates can stay on the compositor instead of repainting the
+         full-resolution image for every width and height change. */
+      top: calc(-1 * var(--about-expand-peek));
+      bottom: calc(-1 * var(--about-expand-peek));
       left: 50%;
-      width: calc(100% + (100vw - 100%) * var(--about-expand-progress));
-      transform: translateX(-50%);
+      width: 100vw;
+      transform: translateX(-50%) scale(var(--about-expand-scale-x, 1), var(--about-expand-scale-y, 1));
+      transform-origin: center;
       border-radius: calc(var(--about-expand-radius) * (1 - var(--about-expand-progress)));
-      background:
-        radial-gradient(
-          75% 110% at 10% 12%,
-          color-mix(in oklch, var(--color-brand-500) 10%, transparent),
-          transparent 62%
-        ),
-        linear-gradient(160deg, var(--color-background-secondary), var(--color-background));
+      overflow: hidden;
+      background: var(--color-background-secondary);
+      will-change: transform;
+    }
+
+    .about-expand-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
     }
 
     .about-expand-surface::after {
@@ -250,6 +269,8 @@ const posts = blogItems
         section,
         progress: -1,
         documentTop: 0,
+        targetScaleX: 1,
+        targetScaleY: 1,
         measured: false,
       }));
       let frame = 0;
@@ -257,6 +278,21 @@ const posts = blogItems
       const measure = () => {
         states.forEach((state) => {
           state.documentTop = state.section.getBoundingClientRect().top + window.scrollY;
+          const surface = state.section.querySelector<HTMLElement>('.about-expand-surface');
+          if (surface) {
+            const shell = state.section.querySelector<HTMLElement>('.about-expand-shell');
+            const shellStyles = shell ? getComputedStyle(shell) : null;
+            const targetWidth = shell
+              ? shell.clientWidth -
+                parseFloat(shellStyles?.paddingLeft ?? '0') -
+                parseFloat(shellStyles?.paddingRight ?? '0')
+              : window.innerWidth;
+            const targetHeight = state.section.clientHeight;
+            const peek = parseFloat(getComputedStyle(state.section).paddingTop);
+            const expandedHeight = targetHeight + 2 * peek;
+            state.targetScaleX = targetWidth / window.innerWidth;
+            state.targetScaleY = targetHeight / expandedHeight;
+          }
           state.measured = true;
         });
       };
@@ -289,6 +325,14 @@ const posts = blogItems
           if (progress === state.progress) return;
           state.progress = progress;
           state.section.style.setProperty('--about-expand-progress', progress.toFixed(4));
+          const surface = state.section.querySelector<HTMLElement>('.about-expand-surface');
+          if (surface) {
+            const contraction = 1 - progress;
+            const scaleX = 1 + (state.targetScaleX - 1) * contraction;
+            const scaleY = 1 + (state.targetScaleY - 1) * contraction;
+            surface.style.setProperty('--about-expand-scale-x', scaleX.toFixed(4));
+            surface.style.setProperty('--about-expand-scale-y', scaleY.toFixed(4));
+          }
         });
       };
 

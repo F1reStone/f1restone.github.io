@@ -166,6 +166,9 @@ remote side effect unless the user explicitly requests it.
 - For new visual work, use the established FireStone direction unless the task
   asks for a redesign. A design skill is advice, not a requirement to invent a
   new palette, hero, card system, or animation.
+- For raster images rendered by Astro, prefer `Picture` with
+  `formats={['avif', 'webp']}` so AVIF is served first and WebP is the fallback.
+  Set responsive widths and `sizes` to match the rendered surface.
 
 ## Upgrades and high-risk changes
 
