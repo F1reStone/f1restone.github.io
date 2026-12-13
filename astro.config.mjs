@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { generateOgImages } from './scripts/og-images.mjs';
 import { generateFaviconImages } from './scripts/favicon-images.mjs';
 import { indexablePages } from './scripts/indexable-pages.mjs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import {
   canonicalOf,
   jsonLdUrlOf,
@@ -41,6 +41,19 @@ import { pluginFramesTexts } from '@expressive-code/plugin-frames';
  */
 const searchablePages = indexablePages();
 
+async function stripDevelopmentHtmlComments(directory) {
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await stripDevelopmentHtmlComments(path);
+    } else if (entry.name.endsWith('.html')) {
+      const html = await readFile(path, 'utf8');
+      const cleaned = html.replace(/<!--(?!\s*!|\s*\[if)[\s\S]*?-->/g, '');
+      if (cleaned !== html) await writeFile(path, cleaned);
+    }
+  }
+}
+
 function pagefind() {
   return {
     name: 'pagefind',
@@ -48,10 +61,12 @@ function pagefind() {
       'astro:build:done': async ({ dir, logger }) => {
         const sitePath = fileURLToPath(dir);
         const outputPath = join(sitePath, 'pagefind');
+        await stripDevelopmentHtmlComments(sitePath);
         const { createIndex, close } = await import('pagefind');
         const { index } = await createIndex();
         const pages = searchablePages.pages();
         for (const page of pages) {
+          page.content = page.content.replace(/<!--(?!\s*!|\s*\[if)[\s\S]*?-->/g, '');
           const { errors } = await index.addHTMLFile(page);
           if (errors.length) throw new Error(errors.join('\n'));
         }

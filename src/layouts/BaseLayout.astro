@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import { readFileSync } from 'node:fs';
+import faviconSvg from '../../public/favicon.svg?raw';
 import type { BreadcrumbItem } from '@/lib/breadcrumbs';
 import { getRssUrl } from '@/lib/blog';
 import LocaleFallbackNotice from '@/components/layout/LocaleFallbackNotice.astro';
@@ -96,6 +97,13 @@ const localeFallback = getLocaleFallback(
 const rewritten =
   decodeURI(Astro.originPathname).replace(/\/$/, '') !==
   decodeURI(Astro.url.pathname).replace(/\/$/, '');
+
+// Use the public SVG geometry for the explicit light and dark browser icons.
+const faviconShape = faviconSvg.replace(/<style>[\s\S]*?<\/style>/, '');
+const faviconDataUrl = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(faviconShape.replace('class="logo-path"', `fill="${fill}"`))}`;
+const lightFavicon = faviconDataUrl('#222526');
+const darkFavicon = faviconDataUrl('#FFFFFF');
 
 // The font script writes this manifest before Astro starts. Minimal mode
 // exposes its single face for a low-priority preload; full mode intentionally
@@ -242,38 +250,17 @@ try {
     <!-- Analytics (loads if PUBLIC_GA_MEASUREMENT_ID or PUBLIC_GTM_ID is set) -->
     <Analytics />
 
-    <!-- FireStone: Dynamic favicon - syncs with system dark/light mode -->
-    <script is:inline>
+    {/* Sync the favicon with the system color scheme. */}
+    <script is:inline define:vars={{ lightFavicon, darkFavicon }}>
       (function () {
         function updateFavicon() {
           // 1. 获取当前操作系统的深浅模式 (不依赖网页本身的暗黑模式设置)
           const isSystemDark =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
-          // 2. 根据系统模式设定颜色：深色模式用白色，浅色模式用近黑色
-          const fillColor = isSystemDark ? '#FFFFFF' : '#222526';
-
-          // 3. 把 SVG Logo 拼成字符串，并注入动态颜色
-          const svg =
-            '<svg viewBox="0 0 75 70" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-            '<path d="M35.1208 69.9946H47.6777L64.7041 28.8463L57.1487 16.12L35.1208 69.9946Z" fill="' +
-            fillColor +
-            '"/>' +
-            '<path d="M52.36 65.5404L74.3879 44.9663L66.3004 31.6036L52.36 65.5404Z" fill="' +
-            fillColor +
-            '"/>' +
-            '<path d="M27.8846 69.9946H32.1411L55.5525 13.4686L52.8921 9.12051L27.8846 69.9946Z" fill="' +
-            fillColor +
-            '"/>' +
-            '<path d="M0 56.823L14.2634 69.9948L20.8454 70L48.7419 2.12105L47.2519 0H34.2695L0.00381908 32.0278L0 56.823Z" fill="' +
-            fillColor +
-            '"/>' +
-            '</svg>';
-
-          // 4. 找到页面的 icon 标签并替换为 Data URI
           const link = document.querySelector('link[rel="icon"]');
           if (link) {
-            link.setAttribute('href', 'data:image/svg+xml,' + encodeURIComponent(svg));
+            link.setAttribute('href', isSystemDark ? darkFavicon : lightFavicon);
           }
         }
 
@@ -737,19 +724,22 @@ try {
     class="min-h-screen bg-background text-foreground antialiased"
     data-eager-reveal={eagerReveal ? '' : undefined}
   >
-    <!-- Skip to content link -->
-    <a
-      href="#main-content"
-      data-no-smooth-scroll
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
-    >
-      {t('nav.skipToContent', locale)}
-    </a>
+    <div data-nosnippet>
+      <a
+        href="#main-content"
+        data-no-smooth-scroll
+        class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
+      >
+        {t('nav.skipToContent', locale)}
+      </a>
+    </div>
 
     <slot name="header" />
 
-    <main id="main-content" class="flex-1">
-      <slot />
+    <main id="main-content" class="flex-1" data-pagefind-body>
+      <div data-nosnippet class="contents">
+        <slot />
+      </div>
     </main>
 
     <slot name="footer" />

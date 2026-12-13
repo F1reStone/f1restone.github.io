@@ -146,8 +146,7 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
   import { headerMotionTiming } from '@/lib/headerMotion';
   interface PagefindResultData {
     url: string;
-    excerpt: string;
-    meta: { title?: string };
+    meta: { title?: string; description?: string };
   }
   interface PagefindResult {
     data: () => Promise<PagefindResultData>;
@@ -484,7 +483,7 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
                 role="option"
               >
                 <span class="block text-sm font-bold text-foreground">${escapeHtml(item.meta.title ?? item.url)}</span>
-                <span class="mt-1 block text-xs leading-relaxed text-foreground-muted [&_mark]:bg-transparent [&_mark]:text-brand-500 [&_mark]:font-bold">${item.excerpt}</span>
+                <span class="mt-1 block text-xs leading-relaxed text-foreground-muted [&_mark]:bg-transparent [&_mark]:text-brand-500 [&_mark]:font-bold">${escapeHtml(item.meta.description ?? '')}</span>
               </a>`
           )
           .join('');

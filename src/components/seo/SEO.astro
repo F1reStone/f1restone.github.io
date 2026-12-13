@@ -121,7 +121,7 @@ const xDefaultHref = i18nOn ? new URL(xDefaultUrl, Astro.site).toString() : null
 
 <!-- Primary Meta Tags -->
 <title>{pageTitle}</title>
-<meta name="description" content={description} />
+<meta name="description" content={description} data-pagefind-meta="description[content]" />
 <link rel="canonical" href={canonicalURL.toString()} />
 <meta name="robots" content={robotsContent} />
 

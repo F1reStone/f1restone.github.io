@@ -31,7 +31,7 @@ export function createPersonSchema(): WithContext<Person> {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: siteConfig.name,
-    jobTitle: siteConfig.description,
+    jobTitle: siteConfig.tagline,
     url: siteConfig.url,
     email: siteConfig.email,
     ...(siteConfig.authorImage
