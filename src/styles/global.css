@@ -1693,11 +1693,20 @@ html.firestone-scroll-locked {
   background: var(--glass-panel-background);
 }
 
+.expressive-code .frame > .ec-controls .copy button::before,
 .expressive-code .frame > .ec-controls .copy button::after {
   inset: 50% auto auto 50%;
   translate: -50% -50%;
   margin: 0;
   @apply size-4;
+}
+
+.expressive-code .frame > .ec-controls .copy button::before {
+  border: 0;
+  background-color: currentColor;
+  mask: var(--ec-copy-check-icon) center / contain no-repeat;
+  opacity: 0;
+  scale: 0.7;
 }
 
 .expressive-code .frame > .ec-controls .copy button:focus-visible {
@@ -1710,19 +1719,33 @@ html.firestone-scroll-locked {
 }
 
 .expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::after {
-  mask-image: var(--ec-copy-check-icon);
+  opacity: 0;
+}
+
+.expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::before {
+  opacity: 1;
+  scale: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::after {
-    animation: ec-copy-confirm var(--transition-fast) var(--ease-out);
+  .expressive-code .frame > .ec-controls .copy button::after {
+    transition: opacity var(--transition-fast) var(--ease-out) var(--transition-fast);
   }
-}
 
-@keyframes ec-copy-confirm {
-  from {
-    scale: 0.7;
-    opacity: 0;
+  .expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::after {
+    transition-delay: 0s;
+  }
+
+  .expressive-code .frame > .ec-controls .copy button::before {
+    transition:
+      opacity var(--transition-fast) var(--ease-out),
+      scale 0s var(--transition-fast);
+  }
+
+  .expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::before {
+    transition:
+      opacity var(--transition-fast) var(--ease-out) var(--transition-fast),
+      scale var(--transition-fast) var(--ease-bouncy) var(--transition-fast);
   }
 }
 
