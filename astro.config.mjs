@@ -26,6 +26,9 @@ import i18nConfig, {
 
 import expressiveCode from 'astro-expressive-code';
 import { pluginFramesTexts } from '@expressive-code/plugin-frames';
+import { icons as lucideIcons } from '@iconify-json/lucide';
+import { addClassName, createInlineSvgUrl } from 'expressive-code';
+import { h } from 'expressive-code/hast';
 
 //const isNetlify = process.env.DEPLOY_TARGET === 'netlify';
 
@@ -240,10 +243,60 @@ export default defineConfig({
     expressiveCode({
       defaultLocale: i18nConfig.defaultLocale,
       getBlockLocale: ({ file }) => getExpressiveCodeLocale(file.path),
+      useDarkModeMediaQuery: false,
+      themes: ['github-light', 'github-dark'],
+      themeCssSelector: (theme) => (theme.type === 'dark' ? '.dark' : false),
       styleOverrides: {
+        borderWidth: '0px',
+        borderRadius: 'var(--theme-radius-xl)',
+        codeBackground: 'var(--ec-surface)',
         codeFontFamily: 'var(--font-mono)',
         uiFontFamily: 'var(--font-sans)',
+        frames: {
+          frameBoxShadowCssValue: 'none',
+          terminalBackground: 'var(--ec-surface)',
+          terminalTitlebarBackground: 'var(--background-secondary)',
+          terminalTitlebarForeground: 'var(--foreground)',
+          editorTabBarBackground: 'var(--background-secondary)',
+          editorActiveTabBackground: 'var(--ec-surface)',
+          editorActiveTabForeground: 'var(--foreground)',
+          inlineButtonForeground: 'currentColor',
+          copyIcon: createInlineSvgUrl(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${lucideIcons.icons.copy.body}</svg>`
+          ),
+          inlineButtonBackgroundHoverOrFocusOpacity: '0',
+          inlineButtonBackgroundActiveOpacity: '0',
+        },
       },
+      plugins: [
+        {
+          name: 'FireStone code controls',
+          hooks: {
+            postprocessRenderedBlock({ codeBlock, renderData }) {
+              // Keep the plugin's copy button and its live feedback together.
+              const frame = renderData.blockAst;
+              const copy = frame.children.find(
+                (node) => node.type === 'element' && node.properties.className?.includes('copy')
+              );
+              const button = copy?.children.find(
+                (node) => node.type === 'element' && node.tagName === 'button'
+              );
+              if (button) {
+                addClassName(button, 'glass-panel');
+                addClassName(button, 'hover-glow-box');
+                addClassName(button, 'hover-solid-fill');
+              }
+              const language = codeBlock.language;
+              const label =
+                !language || language === 'text' || language === 'plaintext' ? 'txt' : language;
+              frame.children = frame.children.filter((node) => node !== copy);
+              frame.children.push(
+                h('div.ec-controls', [h('span.ec-language', label), ...(copy ? [copy] : [])])
+              );
+            },
+          },
+        },
+      ],
     }),
     mdx(),
     searchablePages.integration,
