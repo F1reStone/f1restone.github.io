@@ -282,6 +282,10 @@ export default defineConfig({
                 (node) => node.type === 'element' && node.tagName === 'button'
               );
               if (button) {
+                const checkIcon = createInlineSvgUrl(
+                  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${lucideIcons.icons.check.body}</svg>`
+                );
+                button.properties.style = `--ec-copy-check-icon: ${checkIcon}`;
                 addClassName(button, 'glass-panel');
                 addClassName(button, 'hover-glow-box');
                 addClassName(button, 'hover-solid-fill');

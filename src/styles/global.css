@@ -1706,19 +1706,24 @@ html.firestone-scroll-locked {
 }
 
 .expressive-code .ec-controls .copy [aria-live] {
-  position: absolute;
-  inset-block-end: 100%;
-  inset-inline-end: 0;
-  white-space: nowrap;
-  z-index: 11;
+  @apply sr-only;
 }
 
-.expressive-code .ec-controls .copy .feedback {
-  margin-inline-end: 0;
+.expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::after {
+  mask-image: var(--ec-copy-check-icon);
 }
 
-.expressive-code .ec-controls .copy .feedback::after {
-  display: none;
+@media (prefers-reduced-motion: no-preference) {
+  .expressive-code .frame > .ec-controls .copy:has(.feedback.show) button::after {
+    animation: ec-copy-confirm var(--transition-fast) var(--ease-out);
+  }
+}
+
+@keyframes ec-copy-confirm {
+  from {
+    scale: 0.7;
+    opacity: 0;
+  }
 }
 
 /* 1.5 实色填充 */
