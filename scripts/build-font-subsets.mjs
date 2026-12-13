@@ -13,7 +13,6 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fontSplit } from 'cn-font-split';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -107,30 +106,11 @@ function collectCharacters() {
   return [...characters].sort((a, b) => a - b);
 }
 
-function ensureNativeBinary() {
-  const distDir = path.join(root, 'node_modules/cn-font-split/dist');
-  const hasBinary = fs
-    .readdirSync(distDir)
-    .some((file) => file.startsWith('libffi-') && /\.(dll|so|dylib)$/i.test(file));
-
-  if (hasBinary) return;
-
-  // pnpm may intentionally skip dependency install scripts. In that case the
-  // splitter's platform binary is absent; download it before using the API.
-  const cli = path.join(root, 'node_modules/cn-font-split/dist/cli.js');
-  execFileSync(process.execPath, [cli, 'i', 'default'], {
-    cwd: root,
-    stdio: 'inherit',
-    env: process.env,
-  });
-}
-
 const characters = isFull ? null : collectCharacters();
 if (!isFull && characters.length === 0) {
   throw new Error('No CJK characters found in src; refusing to build an empty font subset.');
 }
 
-ensureNativeBinary();
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
