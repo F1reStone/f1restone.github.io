@@ -45,7 +45,7 @@ const {
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${siteConfig.name}` : siteConfig.name;
-const socialTitle = title || siteConfig.name;
+const socialTitle = pageTitle;
 
 const canonicalURL = new URL(canonicalPath, Astro.site);
 

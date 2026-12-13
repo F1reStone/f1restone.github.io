@@ -285,6 +285,7 @@ input[type='reset'] {
   }
   .max-w-9xl {
     max-width: max(70rem, 90vw);
+    /* 占位符，方便在 Header/Footer 和正文内容的同宽/不同宽间调整。 */
   }
 }
 
