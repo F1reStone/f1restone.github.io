@@ -3,12 +3,13 @@
  * ConsentBanner Component
  *
  * Cookie consent UI with Google Consent Mode v2 integration.
- * Shows a banner with Accept/Decline + Customize settings panel using Dialog.
+ * Shows a banner with Accept/Decline + Customize settings panel using BindSheet.
  * Only renders when PUBLIC_CONSENT_ENABLED is true.
  */
 import { PUBLIC_CONSENT_ENABLED, PUBLIC_PRIVACY_POLICY_URL } from 'astro:env/client';
 import consentConfig from '@/config/consent.config';
-import Dialog from '@/components/ui/overlay/Dialog';
+import BindSheet from '@/components/ui/overlay/BindSheet/BindSheet.astro';
+import SheetOption from '@/components/ui/overlay/BindSheet/SheetOption.astro';
 import Button from '@/components/ui/form/Button';
 import Switch from '@/components/ui/form/Switch';
 import Icon from '@/components/ui/primitives/Icon';
@@ -195,33 +196,39 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
       </div>
     </div>
 
-    {/* Settings Panel via Dialog */}
-    <Dialog id="consent-settings" title={settingsHeading} description={dialogDescHtml} size="md">
-      <div class="consent-settings-body">
+    <BindSheet
+      id="consent-settings"
+      title={settingsHeading}
+      description={dialogDescHtml}
+      desktopOnlyFooter
+      confirm={{ id: 'consent-save-mobile', label: savePreferences }}
+    >
+      <div class="divide-border/60 divide-y">
         {Object.entries(consentConfig.categories).map(([key, cat]) => (
-          <div class="consent-category" data-category={key}>
-            <div class="consent-category-info">
-              <span class="consent-category-label">{categoryLabels[key]}</span>
-              {cat.required && <span class="consent-category-badge">{alwaysOnLabel}</span>}
-              <p class="consent-category-description">{categoryDescriptions[key]}</p>
-            </div>
+          <SheetOption
+            data-category={key}
+            title={categoryLabels[key]}
+            description={categoryDescriptions[key]}
+            controlId={`consent-${key}`}
+            badge={cat.required ? alwaysOnLabel : undefined}
+          >
             <Switch
+              slot="control"
               id={`consent-${key}`}
-              size="sm"
               checked={cat.required || cat.defaultEnabled}
               disabled={cat.required}
-              class="shrink-0 mt-0.5"
+              class="shrink-0"
             />
-          </div>
+          </SheetOption>
         ))}
       </div>
 
-      <div slot="footer" class="consent-settings-footer">
+      <div slot="footer" class="p-5 sm:px-6">
         <Button variant="primary" size="sm" fullWidth id="consent-save-preferences">
           {savePreferences}
         </Button>
       </div>
-    </Dialog>
+    </BindSheet>
 
     {showReopener && (
       <button
@@ -524,7 +531,9 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
           const acceptBtn = document.getElementById('consent-accept-all');
           const declineBtn = document.getElementById('consent-decline-all');
           const customizeBtn = document.getElementById('consent-customize');
-          const saveBtn = document.getElementById('consent-save-preferences');
+          const saveButtons = document.querySelectorAll(
+            '#consent-save-preferences, #consent-save-mobile'
+          );
           const reopenerBtn = document.getElementById('consent-reopener');
 
           if (acceptBtn)
@@ -555,14 +564,12 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
               { signal: signal }
             );
 
-          if (saveBtn)
-            saveBtn.addEventListener(
-              'click',
-              function () {
-                applyConsent(getCategoriesFromToggles());
-              },
-              { signal: signal }
-            );
+          // The sheet title action and desktop footer commit the same consent choices.
+          saveButtons.forEach((button) => {
+            button.addEventListener('click', () => applyConsent(getCategoriesFromToggles()), {
+              signal,
+            });
+          });
 
           if (reopenerBtn)
             reopenerBtn.addEventListener(
@@ -603,61 +610,6 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
       backdrop-filter: none !important;
       background-color: color-mix(in srgb, var(--background) 94%, transparent) !important;
     }
-  }
-
-  /* ─── Settings (inside Dialog) ─── */
-  .consent-settings-body {
-    padding: 0;
-  }
-
-  .consent-settings-footer {
-    padding: 1.25rem 1.5rem;
-    border-top: 1px solid var(--border);
-  }
-
-  /* ─── Category rows ─── */
-  .consent-category {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 0;
-  }
-
-  .consent-category + .consent-category {
-    border-top: 1px solid var(--border-subtle);
-  }
-
-  .consent-category-info {
-    flex: 1 1 0%;
-    min-width: 0;
-  }
-
-  .consent-category-label {
-    display: inline;
-    font-weight: 500;
-    font-size: 0.875rem;
-    color: var(--foreground);
-  }
-
-  .consent-category-badge {
-    display: inline-block;
-    margin-left: 0.5rem;
-    padding: 0.125rem 0.5rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: var(--foreground-muted);
-    background: var(--muted);
-    border-radius: 9999px;
-    vertical-align: middle;
-  }
-
-  .consent-category-description {
-    margin: 0.25rem 0 0 0;
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.5;
-    color: var(--foreground-subtle);
   }
 
   /* ─── Reopener Button ─── */

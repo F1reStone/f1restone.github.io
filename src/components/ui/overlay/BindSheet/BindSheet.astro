@@ -10,8 +10,10 @@ type Props = ComponentProps<typeof ModalFrame> & {
   confirm?: { id: string; label: string };
   /** Let the component gallery demonstrate dragging on wide displays too. */
   preview?: boolean;
+  /** The title action replaces the entire footer on portrait phones. */
+  desktopOnlyFooter?: boolean;
 };
-const { confirm, preview, ...props } = Astro.props;
+const { confirm, preview, desktopOnlyFooter, ...props } = Astro.props;
 const { title, id, description } = props;
 const locale = getLocaleFromPath(Astro.originPathname);
 ---
@@ -52,7 +54,7 @@ const locale = getLocaleFromPath(Astro.originPathname);
       <slot />
     </div>
     {Astro.slots.has('footer') && (
-      <div data-dialog-footer>
+      <div data-dialog-footer data-desktop-only={desktopOnlyFooter || undefined}>
         <slot name="footer" />
       </div>
     )}
@@ -186,7 +188,14 @@ const locale = getLocaleFromPath(Astro.originPathname);
       bottom: env(safe-area-inset-bottom);
       padding-top: 2rem;
     }
-    & [data-dialog-panel]:has([data-dialog-footer]) [data-dialog-scroll] {
+    & [data-dialog-footer][data-desktop-only] {
+      display: none;
+    }
+    & [data-dialog-panel]:has([data-dialog-footer][data-desktop-only]) [data-dialog-scroll] {
+      padding-bottom: 1.5rem;
+      scroll-padding-bottom: 1.5rem;
+    }
+    & [data-dialog-panel]:has([data-dialog-footer]:not([data-desktop-only])) [data-dialog-scroll] {
       padding-bottom: 5.5rem;
       scroll-padding-bottom: 5.5rem;
     }

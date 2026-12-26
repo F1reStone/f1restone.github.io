@@ -440,6 +440,38 @@ test('consent and effect settings use the active language', async ({ page }) => 
     await expect(page.locator('#dynamic-effects-settings')).not.toContainText(/[\u4e00-\u9fff]/);
 });
 
+test('cookie choices are committed only on save in both sheet layouts', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  test.skip((await page.locator('#consent-banner').count()) === 0, 'Consent UI is disabled.');
+  await page.locator('#consent-customize').click();
+  const sheet = page.locator('#consent-settings');
+  const required = sheet.locator('#consent-necessary');
+  await expect(required).toBeChecked();
+  await expect(required).toBeDisabled();
+  const toggle = sheet.locator('[data-category="preferences"] label').first();
+  await toggle.click();
+  await sheet.locator('[data-dialog-close]').click();
+  await expect(sheet).toBeHidden();
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('cookie-consent') || 'null'));
+  expect(await saved()).toBeNull();
+  await page.locator('#consent-customize').click();
+  await expect(sheet.locator('#consent-preferences')).not.toBeChecked();
+  await toggle.click();
+  await sheet.locator('#consent-save-mobile').click();
+  await expect(sheet).toBeHidden();
+  expect((await saved()).categories).toMatchObject({
+    necessary: true, preferences: true, analytics: false, marketing: false,
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('footer [data-consent-settings-trigger]').first().click();
+  await expect(sheet.locator('#consent-preferences')).toBeChecked();
+  await toggle.click();
+  await sheet.locator('#consent-save-preferences').click();
+  await expect(sheet).toBeHidden();
+  expect((await saved()).categories.preferences).toBe(false);
+});
+
 test('prefixed fallback pages render without JavaScript and stack above Cookie consent', async ({
   page,
   browser,
