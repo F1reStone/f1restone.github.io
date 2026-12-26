@@ -29,7 +29,6 @@ const { tabs, defaultValue = tabs[0]?.id, class: className } = Astro.props;
 ---
 
 <div class={cn('w-full', className)} data-tabs data-default={defaultValue}>
-  <!-- Tab List -->
   <div class="flex border-b border-border" role="tablist" aria-label={t('common.tabs', locale)}>
     {tabs.map((tab) => (
       <button
@@ -53,7 +52,6 @@ const { tabs, defaultValue = tabs[0]?.id, class: className } = Astro.props;
     ))}
   </div>
 
-  <!-- Tab Panels Container -->
   <div class="mt-4 tabs-content">
     <slot />
   </div>

@@ -289,6 +289,17 @@ input[type='reset'] {
   }
 }
 
+/* Shorten reveals on constrained devices without moving the reading position. */
+html[data-effect-scroll-motion='simple'] :is([data-reveal], [data-reveal-children] > *, [data-reveal-content] > *) {
+  transform: none;
+  transition: opacity 180ms ease-out;
+}
+html[data-effects-phase='ready'][data-effect-scroll-motion='off'] :is([data-reveal], [data-reveal-children] > *, [data-reveal-content] > *) {
+  transform: none;
+  transition: none;
+  opacity: 1;
+}
+
 /* -------------------------------------------------------------------------
    Base Layer
    ------------------------------------------------------------------------- */
@@ -554,7 +565,7 @@ html.firestone-scroll-locked {
   .hdr-logo-glow {
     /* Small logo layers are cheap and keep the colour transition stable in
        Chromium; the large cards/buttons below no longer carry will-change. */
-    will-change: filter, transform;
+
     transform: translateZ(0) scale(1);
 
     /* 核心防跳变：前后状态颜色必须【一模一样】，仅通过控制 blur 半径 (0px) 来隐藏辉光 */

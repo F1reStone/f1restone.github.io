@@ -163,7 +163,7 @@ export default defineConfig({
   compressHTML: 'jsx',
 
   build: {
-    inlineStylesheets: 'always',
+    inlineStylesheets: 'auto',
   },
 
   env: {

@@ -35,15 +35,13 @@ const sizes = {
   aria-describedby={description ? `${id}-description` : undefined}
   data-dialog
 >
-  <!-- Backdrop -->
-  <!-- FireStone: [Inject the standard Liquid Glass backdrop and custom easing] -->
+  {/* FireStone: [Inject the standard Liquid Glass backdrop and custom easing] */}
   <div
     class="fixed inset-0 bg-background/40 backdrop-blur-md opacity-0 transition-opacity duration-300 ease-[var(--ease-default)]"
     data-dialog-backdrop
     aria-hidden="true"
   />
 
-  <!-- Dialog Panel -->
   <div
     class="fixed inset-0 flex items-center justify-center p-4 overflow-y-auto"
     data-lenis-prevent
@@ -58,7 +56,6 @@ const sizes = {
       )}
       data-dialog-panel
     >
-      <!-- Close Button -->
       <button
         type="button"
         class={cn(
@@ -71,7 +68,6 @@ const sizes = {
         <Icon name="x" class="w-5 h-5" />
       </button>
 
-      <!-- Header -->
       {(title || description) && (
         <div class="p-6 pb-0">
           {title && (
@@ -90,12 +86,10 @@ const sizes = {
         </div>
       )}
 
-      <!-- Content -->
       <div class="p-6">
         <slot />
       </div>
 
-      <!-- Footer (optional) -->
       <slot name="footer" />
     </div>
   </div>

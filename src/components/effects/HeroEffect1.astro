@@ -27,6 +27,7 @@ const fallbackProps = {
   sizes: '100vw',
   layout: 'none' as const,
   loading: 'eager' as const,
+  fetchpriority: 'high' as const,
   decoding: 'async' as const,
 };
 ---
@@ -62,6 +63,16 @@ const fallbackProps = {
           </noscript>
         </Fragment>
       ))}
+    {/* Discover the selected picture during parsing on known static paths. */}
+    <script is:inline>
+      (() => {
+        if (!window.__firestoneBoot?.staticHero) return;
+        const name = matchMedia('(max-aspect-ratio: 1/1)').matches ? 'portrait' : 'landscape';
+        const parent = document.currentScript.parentElement;
+        const template = parent.querySelector('template[data-hero-fallback="' + name + '"]');
+        if (template) parent.append(template.content.cloneNode(true));
+      })();
+    </script>
   </div>
 </firestone-hero-effect-1>
 
@@ -98,8 +109,18 @@ const fallbackProps = {
       display: block;
     }
   }
-  .hero-effect-1[data-renderer='webgpu'] .hero-effect-1__fallback {
-    visibility: hidden;
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-effect-1 :global(canvas) {
+      animation: fade-hero-in 320ms ease-out;
+    }
+  }
+  @keyframes fade-hero-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
   .hero-effect-1 :global(canvas) {
     position: absolute;

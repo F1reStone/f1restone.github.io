@@ -37,8 +37,8 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
   data-search-modal-id={modalId}
   data-messages={JSON.stringify(messages)}
 >
-  <!-- Trigger — round icon button matching the hdr-glass-pill treatment used by
-       ThemeModeDropdown, ThemeSelectorDropdown and LanguageSwitcher. -->
+  {/* Trigger — round icon button matching the hdr-glass-pill treatment used by
+       ThemeModeDropdown, ThemeSelectorDropdown and LanguageSwitcher. */}
   <button
     type="button"
     class={cn(
@@ -54,7 +54,7 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
     <Icon name="search" size="sm" />
   </button>
 
-  <!-- Dropdown (moved to <body> by the init script) -->
+  {/* Dropdown (moved to <body> by the init script) */}
   <div
     id={modalId}
     class="search-modal pointer-events-none fixed inset-0 z-[100] hidden"
@@ -63,8 +63,8 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
     aria-label={t('common.search', locale)}
     data-pagefind-ignore
   >
-    <!-- The backdrop stays transparent enough to keep the page visible while
-         progressively blurring it behind the dropdown. -->
+    {/* The backdrop stays transparent enough to keep the page visible while
+         progressively blurring it behind the dropdown. */}
     <div
       class="search-backdrop bg-background/20 fixed inset-0 opacity-0 backdrop-blur-md"
       data-search-close
@@ -75,7 +75,7 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
       <div class="search-panel bg-background relative w-full overflow-hidden shadow-2xl">
         <div class="search-content mx-auto w-full max-w-6xl px-5 sm:px-8">
           <div class="search-input-row border-border/50 flex items-center gap-3 border-b">
-            <!-- FireStone: Search Icon SparkFlow glow effect -->
+            {/* FireStone: Search Icon SparkFlow glow effect */}
             <Icon
               name="search"
               size="md"
@@ -103,14 +103,12 @@ const modalId = `search-modal-${Math.random().toString(36).slice(2, 9)}`;
             </button>
           </div>
 
-          <!-- Results (V1的大边距) -->
           <div
             class="search-results overflow-y-auto overscroll-contain p-3 sm:p-5"
             role="listbox"
             aria-label={t('search.results', locale)}
             data-lenis-prevent
           >
-            <!-- 规范化提示字号 -->
             <p class="search-hint text-foreground-muted px-3 py-10 text-center text-sm">
               {messages.hint}
             </p>

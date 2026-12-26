@@ -33,7 +33,6 @@ const dotsWidth = 12 * (images.length - 1) + 24;
 
 <div class="not-prose my-12" id={`gallery-${id}`}>
   <div class="relative">
-    <!-- Carousel track -->
     <div
       id={`track-${id}`}
       class="flex overflow-x-auto snap-x snap-mandatory rounded-3xl border border-border shadow-xl"
@@ -64,6 +63,10 @@ const dotsWidth = 12 * (images.length - 1) + 24;
             <Picture
               src={img.src}
               alt={img.alt}
+              widths={[480, 800, 1280, 1920]}
+              sizes="auto, (max-width: 960px) 100vw, 960px"
+              fallbackFormat="webp"
+              decoding="async"
               formats={['avif', 'webp']}
               class="aspect-video w-full object-cover"
               loading="lazy"
@@ -73,7 +76,6 @@ const dotsWidth = 12 * (images.length - 1) + 24;
       ))}
     </div>
 
-    <!-- Prev button -->
     <button
       id={`prev-${id}`}
       class="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 border border-border shadow-md text-foreground backdrop-blur-sm transition-opacity disabled:opacity-30 disabled:pointer-events-none disabled:cursor-not-allowed hover:bg-background"
@@ -92,7 +94,6 @@ const dotsWidth = 12 * (images.length - 1) + 24;
       </svg>
     </button>
 
-    <!-- Next button -->
     <button
       id={`next-${id}`}
       class="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-background/80 border border-border shadow-md text-foreground backdrop-blur-sm transition-opacity disabled:opacity-30 disabled:pointer-events-none disabled:cursor-not-allowed hover:bg-background"
@@ -111,7 +112,6 @@ const dotsWidth = 12 * (images.length - 1) + 24;
     </button>
   </div>
 
-  <!-- Dots + counter -->
   <div class="mt-4 flex flex-col items-center gap-2">
     <div class="flex items-center justify-center rounded-full bg-secondary/50 px-1.5 py-1.5 backdrop-blur-md ring-1 ring-inset ring-border/50 shadow-sm">
       <div
@@ -144,7 +144,6 @@ const dotsWidth = 12 * (images.length - 1) + 24;
   </div>
 </div>
 
-<!-- Lightbox -->
 <div
   id={`lightbox-${id}`}
   class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90"

@@ -126,13 +126,19 @@ try {
   class="dark"
   data-theme="firestone"
   data-theme-mode="system"
+  data-effects-phase="checking"
+  data-effect-hero="static"
+  data-effect-variable-font="off"
+  data-effect-header-blur="low"
+  data-effect-decorations="off"
+  data-effect-scroll-motion="off"
 >
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Preload display + body fonts so they're ready for first paint -->
+    {/* Preload display + body fonts so they're ready for first paint */}
     <link
       rel="preload"
       as="font"
@@ -145,6 +151,7 @@ try {
       as="font"
       type="font/woff2"
       href="/fonts/wix-madefor-text-variable.woff2"
+      media="(min-width: 768px)"
       crossorigin="anonymous"
     />
     {/* A head preload competes with the mobile hero paint and delayed its LCP
@@ -161,8 +168,7 @@ try {
       />
     )}
 
-    <!-- Preload Giscus -->
-    {siteConfig.articleFeatures?.comments?.enabled && (
+    {article && siteConfig.articleFeatures?.comments?.enabled && (
       <link
         rel="preconnect"
         href={
@@ -174,13 +180,11 @@ try {
       />
     )}
 
-    <!--
-      FireStone: CJK text uses self-hosted Source Han Sans CN. The master font
+    {/* FireStone: CJK text uses self-hosted Source Han Sans CN. The master font
       is subsetted before dev/build by scripts/build-font-subsets.mjs, so
       there is no Google Fonts request.
       The generated @font-face stylesheet is appended after the first frames
-      instead of being render-blocking, so it never delays the Latin hero.
-    -->
+      instead of being render-blocking, so it never delays the Latin hero. */}
     <script is:inline>
       (function () {
         function loadCjkFont() {
@@ -193,9 +197,6 @@ try {
         }
 
         function scheduleCjkFont() {
-          // Two frames let the browser paint the fallback (and the Latin
-          // fonts) first. A longer timer/idle wait only postponed the Source
-          // Han swap by 4-6s in testing and did not improve FCP or LCP.
           requestAnimationFrame(function () {
             requestAnimationFrame(loadCjkFont);
           });
@@ -212,18 +213,14 @@ try {
       <link rel="stylesheet" href="/fonts/source-han-sans-cn/font.css" />
     </noscript>
 
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!--
-      Keep raster files for manifests and legacy consumers, but do not register
+    {/* Keep raster files for manifests and legacy consumers, but do not register
       them as competing browser favicons. Their pixels are fixed at build time,
-      so a browser selecting PNG/ICO would bypass the system-colour SVG.
-    -->
+      so a browser selecting PNG/ICO would bypass the system-colour SVG. */}
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content={siteConfig.branding.colors.themeColor} />
 
-    <!-- SEO -->
     <SEO
       title={title}
       description={description}
@@ -236,7 +233,6 @@ try {
       localeAlternates={localeAlternates}
     />
 
-    <!-- RSS Feed -->
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -244,17 +240,15 @@ try {
       href={getRssUrl(locale)}
     />
 
-    <!-- JSON-LD Structured Data -->
     <JsonLd schema={schemas} />
 
-    <!-- Analytics (loads if PUBLIC_GA_MEASUREMENT_ID or PUBLIC_GTM_ID is set) -->
+    {/* Analytics (loads if PUBLIC_GA_MEASUREMENT_ID or PUBLIC_GTM_ID is set) */}
     <Analytics />
 
     {/* Sync the favicon with the system color scheme. */}
     <script is:inline define:vars={{ lightFavicon, darkFavicon }}>
       (function () {
         function updateFavicon() {
-          // 1. 获取当前操作系统的深浅模式 (不依赖网页本身的暗黑模式设置)
           const isSystemDark =
             window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 
@@ -264,27 +258,24 @@ try {
           }
         }
 
-        // 页面刚加载时执行一次
         if (document.readyState === 'loading') {
           document.addEventListener('DOMContentLoaded', updateFavicon);
         } else {
           updateFavicon();
         }
 
-        // 设置监听器，当用户在操作系统里切换深浅模式时，立刻更新图标
         if (!window.__faviconSystemListenerInit && window.matchMedia) {
           window.__faviconSystemListenerInit = true;
           const mql = window.matchMedia('(prefers-color-scheme: dark)');
 
           mql.addEventListener('change', updateFavicon);
 
-          // 兼容 Astro 视图切换
           document.addEventListener('astro:after-swap', updateFavicon);
         }
       })();
     </script>
 
-    <!-- Auto-redirect based on browser locale -->
+    {/* Auto-redirect based on browser locale */}
     {isEnabled() && i18nConfig.detectBrowserLocale && Astro.url.pathname === '/' && <script
       is:inline
       define:vars={{ defaultLocale, locales }}
@@ -350,23 +341,21 @@ try {
         }
       })();
     </script>}
-    <!-- Client-side view transitions disabled: animations run cleanly from frame 0 on normal page loads. -->
+    {/* Client-side view transitions disabled: animations run cleanly from frame 0 on normal page loads. */}
 
-    <!-- Theme bootstrap: localStorage.theme in {system, light, dark}. Default system. Resolves to dark class on html element. -->
+    {/* Theme bootstrap: localStorage.theme in {system, light, dark}. Default system. Resolves to dark class on html element. */}
     <script is:inline>
       (function () {
-        //const COLOR_THEMES = ['orange', 'amber', 'lime', 'emerald', 'teal', 'cyan', 'sky', 'blue', 'indigo', 'violet', 'purple', 'magenta'];
         const COLOR_THEMES = ['firestone'];
         const VALID_MODES = ['system', 'light', 'dark'];
 
         function getMode() {
           try {
             const stored = localStorage.getItem('theme');
-            if (VALID_MODES.indexOf(stored) !== -1) return stored;
+            return VALID_MODES.includes(stored) ? stored : 'system';
           } catch {
-            /* private mode / disabled storage */
+            return 'system';
           }
-          return 'system';
         }
 
         function applyMode(el) {
@@ -381,13 +370,12 @@ try {
 
         function applyColorTheme(el) {
           try {
-            // Color palette — sessionStorage so it resets to default on each new visit
             const saved = sessionStorage.getItem('color-theme');
             if (saved && COLOR_THEMES.indexOf(saved) !== -1) {
               el.setAttribute('data-theme', saved);
             }
           } catch {
-            /* ignored */
+            return;
           }
         }
 
@@ -401,14 +389,12 @@ try {
         if (!window.__themeListenersInit) {
           window.__themeListenersInit = true;
 
-          // Live-update when the OS flips colour scheme AND the user is on 'system'.
           const mql = window.matchMedia('(prefers-color-scheme: dark)');
           const onSchemeChange = function () {
             if (getMode() === 'system') applyMode(document.documentElement);
           };
           mql.addEventListener('change', onSchemeChange);
 
-          // Re-apply across Astro view transitions (no flash on swap).
           document.addEventListener('astro:before-swap', function (e) {
             applyTheme(e.newDocument.documentElement);
           });
@@ -419,304 +405,54 @@ try {
       })();
     </script>
 
-    <!-- FireStone: Global motion-effect preferences and device capability gate. -->
+    {/* Capture hardware hints before any optional module can start. */}
     <script is:inline>
-      (function () {
-        const STORAGE_KEY = 'firestone-effect-settings';
-        const RUNTIME_STATIC_KEY = 'firestone-effects-runtime-static';
-        const VALID_HERO = ['static', 'dynamic'];
-        const VALID_FOOTER_QUALITY = ['low', 'high'];
-        const VALID_FOOTER_MOTION = ['static', 'dynamic'];
-        const VALID_VARIABLE_FONT = ['off', 'on'];
-        const VALID_SMOOTH_SCROLL = ['off', 'on'];
-        const root = document.documentElement;
-        const effectsWindow = window;
-
-        function prefersReducedMotion() {
-          return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
-        }
-
-        function getPerformanceTier() {
-          const cores = navigator.hardwareConcurrency || 1;
-          const memory = navigator.deviceMemory;
-          const isMobileLike =
-            navigator.userAgentData?.mobile === true ||
-            window.matchMedia?.('(hover: none) and (pointer: coarse)').matches === true;
-          const physicalPixels =
-            window.screen.width * window.screen.height * (window.devicePixelRatio || 1) ** 2;
-          const demandingDisplay =
-            physicalPixels >= 5_000_000 && (cores < 12 || (memory !== undefined && memory < 8));
-
-          if (
-            isMobileLike ||
-            navigator.connection?.saveData === true ||
-            cores <= 8 ||
-            (memory !== undefined && memory <= 4) ||
-            demandingDisplay
-          ) {
-            return 'constrained';
-          }
-
-          if (cores >= 12 && (memory === undefined || memory >= 8)) return 'high';
-          return 'standard';
-        }
-
-        function getDefaultSmoothScroll() {
-          if (prefersReducedMotion()) return 'off';
-
-          const cores = navigator.hardwareConcurrency || 1;
-          const memory = navigator.deviceMemory;
-          const isMobileLike =
-            navigator.userAgentData?.mobile === true ||
-            window.matchMedia?.('(hover: none) and (pointer: coarse)').matches === true;
-
-          // Lenis only smooths wheel/trackpad input; on touch devices it adds
-          // listeners without improving the native touch scroll. Keep it off
-          // there, and on genuinely low-end hardware, but do not disable it on
-          // every 8-core desktop.
-          if (isMobileLike || navigator.connection?.saveData === true) return 'off';
-          if (cores <= 4 || (memory !== undefined && memory <= 4)) return 'off';
-          return 'on';
-        }
-
-        function getDefaultSettings() {
-          if (prefersReducedMotion()) {
-            return {
-              heroGradient: 'static',
-              footerGradientQuality: 'low',
-              footerGradient: 'static',
-              variableFont: 'off',
-              smoothScroll: 'off',
-            };
-          }
-
-          const tier = getPerformanceTier();
-          if (tier === 'constrained') {
-            return {
-              heroGradient: 'static',
-              footerGradientQuality: 'low',
-              footerGradient: 'static',
-              variableFont: 'off',
-              smoothScroll: getDefaultSmoothScroll(),
-            };
-          }
-
-          if (tier === 'standard') {
-            return {
-              heroGradient: 'dynamic',
-              footerGradientQuality: 'low',
-              footerGradient: 'dynamic',
-              variableFont: 'on',
-              smoothScroll: getDefaultSmoothScroll(),
-            };
-          }
-
-          return {
-            heroGradient: 'dynamic',
-            footerGradientQuality: 'high',
-            footerGradient: 'dynamic',
-            variableFont: 'on',
-            smoothScroll: getDefaultSmoothScroll(),
-          };
-        }
-
-        function normaliseSettings(value) {
-          if (
-            !value ||
-            !VALID_HERO.includes(value.heroGradient) ||
-            !VALID_FOOTER_QUALITY.includes(value.footerGradientQuality) ||
-            !VALID_FOOTER_MOTION.includes(value.footerGradient) ||
-            !VALID_VARIABLE_FONT.includes(value.variableFont)
-          ) {
-            return null;
-          }
-
-          return {
-            heroGradient: value.heroGradient,
-            footerGradientQuality: value.footerGradientQuality,
-            footerGradient: value.footerGradient,
-            variableFont: value.variableFont,
-            // Settings saved before smooth scrolling existed inherit the
-            // device-appropriate default instead of becoming invalid.
-            smoothScroll: VALID_SMOOTH_SCROLL.includes(value.smoothScroll)
-              ? value.smoothScroll
-              : getDefaultSettings().smoothScroll,
-          };
-        }
-
-        function readStoredSettings() {
-          try {
-            const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-            return normaliseSettings(stored);
-          } catch {
-            return null;
-          }
-        }
-
-        function hasRuntimeStaticFallback() {
-          try {
-            return sessionStorage.getItem(RUNTIME_STATIC_KEY) === 'true';
-          } catch {
-            return false;
-          }
-        }
-
-        if (effectsWindow.__firestoneEffects) {
-          effectsWindow.__firestoneEffects.apply();
-          return;
-        }
-
-        const storedSettings = readStoredSettings();
-        let settings = storedSettings || getDefaultSettings();
-        let hasUserSettings = storedSettings !== null;
-        let runtimeStaticFallback = hasRuntimeStaticFallback();
-        let runtimeProfileRunning = false;
-
-        function getEffectiveSettings() {
-          if (prefersReducedMotion() || runtimeStaticFallback) {
-            return {
-              heroGradient: 'static',
-              footerGradientQuality: 'low',
-              footerGradient: 'static',
-              variableFont: 'off',
-              smoothScroll: 'off',
-            };
-          }
-          return { ...settings };
-        }
-
-        function applySettings() {
-          const effective = getEffectiveSettings();
-          root.dataset.performanceTier = getPerformanceTier();
-          root.dataset.effectHero = effective.heroGradient;
-          root.dataset.effectFooterQuality = effective.footerGradientQuality;
-          root.dataset.effectFooter = effective.footerGradient;
-          root.dataset.effectVariableFont = effective.variableFont;
-          root.dataset.effectSmoothScroll = effective.smoothScroll;
-          effectsWindow.dispatchEvent(
-            new CustomEvent('firestone-effects-change', { detail: effective })
-          );
-        }
-
-        function persistSettings() {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-          } catch {
-            // Private browsing or a strict storage policy may reject persistence.
-          }
-        }
-
-        function startRuntimeProfile() {
-          const effective = getEffectiveSettings();
-          if (
-            runtimeProfileRunning ||
-            hasUserSettings ||
-            runtimeStaticFallback ||
-            prefersReducedMotion() ||
-            (effective.footerGradient === 'static' && effective.smoothScroll === 'off')
-          )
-            return;
-
-          runtimeProfileRunning = true;
-          let startedAt = 0;
-          let previousFrame = 0;
-          let frameCount = 0;
-          let delayedFrames = 0;
-
-          function sampleFrame(timestamp) {
-            if (document.hidden) {
-              runtimeProfileRunning = false;
-              return;
-            }
-
-            if (startedAt === 0) startedAt = timestamp;
-            if (previousFrame > 0 && timestamp - previousFrame > 28) delayedFrames += 1;
-            previousFrame = timestamp;
-            frameCount += 1;
-
-            const elapsed = timestamp - startedAt;
-            if (elapsed < 2000) {
-              requestAnimationFrame(sampleFrame);
-              return;
-            }
-
-            runtimeProfileRunning = false;
-            const averageFps = (frameCount * 1000) / elapsed;
-            const delayedFrameRatio = delayedFrames / frameCount;
-            if (averageFps < 48 || delayedFrameRatio > 0.18) {
-              runtimeStaticFallback = true;
-              try {
-                sessionStorage.setItem(RUNTIME_STATIC_KEY, 'true');
-              } catch {
-                // Continue with the in-memory fallback when storage is blocked.
-              }
-              applySettings();
-            }
-          }
-
-          requestAnimationFrame(sampleFrame);
-        }
-
-        effectsWindow.__firestoneEffects = {
-          getState: function () {
-            return { ...getEffectiveSettings() };
+      (() => {
+        const boot = (window.__firestoneBoot = {
+          detect() {
+            const cores = navigator.hardwareConcurrency || 1;
+            const memory = navigator.deviceMemory;
+            const touch =
+              navigator.userAgentData?.mobile ||
+              matchMedia('(hover: none) and (pointer: coarse)').matches;
+            const pixels = screen.width * screen.height * (devicePixelRatio || 1) ** 2;
+            const save = !!navigator.connection?.saveData;
+            this.signature = [
+              cores,
+              memory,
+              touch,
+              save,
+              Math.round(pixels / 500000),
+              devicePixelRatio,
+            ].join('/');
+            if (touch || save || cores <= 8 || memory <= 4 || (pixels >= 5000000 && cores < 12))
+              return 'constrained';
+            return cores >= 12 && memory >= 8 ? 'high' : 'standard';
           },
-          getDefaults: function () {
-            return { ...getDefaultSettings() };
-          },
-          getPerformanceTier: getPerformanceTier,
-          setSettings: function (next) {
-            const normalised = normaliseSettings(next);
-            if (!normalised) return;
-            settings = normalised;
-            hasUserSettings = true;
-            runtimeStaticFallback = false;
-            try {
-              sessionStorage.removeItem(RUNTIME_STATIC_KEY);
-            } catch {
-              /* ignored */
-            }
-            persistSettings();
-            applySettings();
-          },
-          reset: function () {
-            try {
-              localStorage.removeItem(STORAGE_KEY);
-            } catch {
-              /* ignored */
-            }
-            try {
-              sessionStorage.removeItem(RUNTIME_STATIC_KEY);
-            } catch {
-              /* ignored */
-            }
-            settings = getDefaultSettings();
-            hasUserSettings = false;
-            runtimeStaticFallback = false;
-            applySettings();
-          },
-          apply: applySettings,
-        };
-
-        applySettings();
-        document.addEventListener('DOMContentLoaded', startRuntimeProfile, { once: true });
-        document.addEventListener('astro:page-load', startRuntimeProfile);
-
-        const reducedMotionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
-        reducedMotionQuery?.addEventListener('change', applySettings);
-        effectsWindow.addEventListener('storage', function (event) {
-          if (event.key !== STORAGE_KEY) return;
-          const next = readStoredSettings();
-          if (next) {
-            settings = next;
-            hasUserSettings = true;
-          } else {
-            settings = getDefaultSettings();
-            hasUserSettings = false;
-          }
-          applySettings();
         });
+        boot.tier = boot.detect();
+        try {
+          boot.saved = localStorage.getItem('firestone-effect-settings');
+          boot.cached = sessionStorage.getItem('firestone-effects-v2');
+        } catch {
+          boot.cached = null;
+        }
+        let hero;
+        try {
+          hero = JSON.parse(boot.saved || 'null')?.heroGradient;
+        } catch {
+          boot.saved = null;
+        }
+        boot.staticHero =
+          matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          !navigator.gpu ||
+          hero === 'static' ||
+          (boot.tier === 'constrained' && (!hero || hero === 'auto'));
       })();
+    </script>
+    <script>
+      import { initEffects } from '@/lib/effects';
+      initEffects();
     </script>
   </head>
 
@@ -750,21 +486,17 @@ try {
       <LocaleFallbackNotice />
       <ConsentBanner stacked showReopener={false} />
     </div>
-    <!-- The dialog is mounted once here; Footer/Header can trigger it by id. -->
+    {/* The dialog is mounted once here; Footer/Header can trigger it by id. */}
     <DynamicEffectsSettings showTrigger={false} />
 
-    <!-- <CursorTrail /> -->
-
-    <!-- Back to top button -->
     <button
       id="back-to-top"
       aria-label={t('common.backToTop', locale)}
       class="fixed bottom-6 right-6 z-50 h-12 w-12"
       style="opacity:0;translate:0 2rem;pointer-events:none"
     >
-      <!-- Scroll-progress ring (rotated so arc starts at 12 o'clock) -->
+      {/* Scroll-progress ring (rotated so arc starts at 12 o'clock) */}
       <svg class="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
-        <!-- Faint grey track -->
         <circle
           cx="24"
           cy="24"
@@ -775,7 +507,6 @@ try {
           stroke-width="2"
           opacity="0.5"
         />
-        <!-- Brand progress arc -->
         <circle
           id="back-to-top-ring"
           cx="24"
@@ -790,7 +521,6 @@ try {
           stroke-dashoffset="131.95"
         />
       </svg>
-      <!-- Inner face -->
       <span
         class="absolute inset-[5px] flex items-center justify-center rounded-full glass-panel text-foreground-muted shadow-md hover-solid-fill hover-glow-box"
         aria-hidden="true"
@@ -805,30 +535,15 @@ try {
       initSmoothScroll();
     </script>
 
-    <script is:inline>
+    <script>
+      import { scrollProgress } from '@/lib/scrollMetrics';
       (function () {
         const THRESHOLD = 400;
         const CIRCUMFERENCE = 131.95;
-
-        // Cache `scrollHeight - innerHeight` so the per-frame scroll handler
-        // never reads layout-dependent properties. Reading scrollHeight on
-        // DOMContentLoaded forced a synchronous layout BEFORE first paint
-        // (Lighthouse flagged this script as ~551ms of forced reflow). The
-        // first read is now deferred to a rAF inside initBackToTop — that
-        // runs after the browser has committed initial paint, off the
-        // critical path. ResizeObserver picks up later changes.
-        let docMaxScrollY = 0;
-        function updateDocMaxScrollY() {
-          docMaxScrollY = document.documentElement.scrollHeight - window.innerHeight;
-        }
-        window.addEventListener('resize', updateDocMaxScrollY, { passive: true });
-        if (typeof ResizeObserver !== 'undefined') {
-          new ResizeObserver(updateDocMaxScrollY).observe(document.documentElement);
-        }
-
         function initBackToTop() {
-          const btn = document.getElementById('back-to-top');
-          if (!btn || btn.dataset.bttInit) return;
+          const element = document.getElementById('back-to-top');
+          if (!element || element.dataset.bttInit) return;
+          const btn = element;
           btn.dataset.bttInit = 'true';
 
           const ring = document.getElementById('back-to-top-ring');
@@ -870,7 +585,7 @@ try {
           function updateFrame() {
             const scrollY = window.scrollY;
             if (scrollY > THRESHOLD) {
-              const pct = docMaxScrollY > 0 ? Math.min(1, Math.max(0, scrollY / docMaxScrollY)) : 0;
+              const pct = scrollProgress(scrollY);
               // The ring is hidden above the threshold; don't rewrite its
               // stroke every frame while the button cannot be seen.
               if (ring) {
@@ -907,13 +622,7 @@ try {
             { once: true }
           );
 
-          // Run the first frame on rAF so it picks up the initial scroll
-          // position after layout has settled — and read scrollHeight here
-          // (after first paint) instead of forcing layout pre-paint.
-          requestAnimationFrame(function () {
-            updateDocMaxScrollY();
-            updateFrame();
-          });
+          if (window.scrollY > THRESHOLD) onScroll();
         }
 
         document.addEventListener('astro:page-load', initBackToTop);
@@ -921,22 +630,19 @@ try {
       })();
     </script>
 
-    <script is:inline>
+    <script>
       (function () {
         function initReveal() {
-          // FireStone: 动态扫描所有元素，为其注入索引 CSS 变量
-          // 1. 处理单独带有 data-reveal-delay 的元素
-          document.querySelectorAll('[data-reveal-delay]').forEach(function (el) {
-            el.style.setProperty('--reveal-idx', el.getAttribute('data-reveal-delay'));
+          document.querySelectorAll<HTMLElement>('[data-reveal-delay]').forEach(function (el) {
+            el.style.setProperty('--reveal-idx', el.dataset.revealDelay ?? '0');
           });
-          // 2. 处理 [data-reveal-children] 网格内无限数量的子元素
           document.querySelectorAll('[data-reveal-children]').forEach(function (container) {
-            Array.prototype.forEach.call(container.children, function (child, idx) {
-              child.style.setProperty('--reveal-index', idx);
+            container.querySelectorAll<HTMLElement>(':scope > *').forEach(function (child, idx) {
+              child.style.setProperty('--reveal-index', String(idx));
             });
           });
 
-          const els = Array.prototype.slice.call(
+          const els = Array.from(
             document.querySelectorAll(
               '[data-reveal]:not(.is-visible), [data-reveal-children]:not(.is-visible)'
             )
@@ -945,7 +651,7 @@ try {
           // Also observe each direct child of [data-reveal-content] so long
           // article bodies (blog posts, project pages) animate block-by-block.
           document.querySelectorAll('[data-reveal-content]').forEach(function (container) {
-            Array.prototype.forEach.call(container.children, function (child) {
+            Array.from(container.children).forEach(function (child) {
               if (!child.classList.contains('is-visible')) els.push(child);
             });
           });
@@ -1034,67 +740,39 @@ try {
       })();
     </script>
 
-    <!-- FireStone: 可变字重放大计算：读取 .weight-shift 元素的当前 computed font-weight 并自动 +300 (最高 900)，传到 CSS 变量 -->
-    <script is:inline>
+    <script>
+      let initialized = false;
       function initSmartWeightShift() {
-        // The variable-weight interaction is disabled on constrained devices;
-        // skip the computed-style pass and its forced style invalidation.
-        if (document.documentElement.dataset.effectVariableFont === 'off') return;
-
-        const cjkPattern =
-          /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
-        const chromiumBrand = navigator.userAgentData?.brands?.some(function (brand) {
-          return brand.brand === 'Chromium';
-        });
-        const isChromium = chromiumBrand || /(?:Chrome|Chromium|Edg\/)/.test(navigator.userAgent);
         const root = document.documentElement;
-
-        if (isChromium) {
-          root.dataset.browserEngine = 'chromium';
-          document
-            .querySelectorAll(
-              '.weight-shift, .weight-shift-non-centered, .hero-title-text, .hero-title-serif'
-            )
-            .forEach(function (el) {
-              const text = el.getAttribute('data-text') || el.textContent || '';
-              if (!cjkPattern.test(text) || el.hasAttribute('data-ws-variable-axis')) return;
-
-              const baseWeight = parseInt(window.getComputedStyle(el).fontWeight, 10) || 400;
-              const targetWeight = el.classList.contains('hero-title-serif')
-                ? 600
-                : el.classList.contains('hero-title-text')
-                  ? 800
-                  : Math.min(baseWeight + 300, 900);
-              el.style.setProperty('--ws-base', baseWeight);
-              el.style.setProperty('--ws-target', targetWeight);
-              el.setAttribute('data-ws-variable-axis', '');
-            });
-        }
-
-        const els = Array.from(
-          document.querySelectorAll(
-            '.weight-shift:not([data-ws-init]), .weight-shift-non-centered:not([data-ws-init])'
+        if (initialized || root.dataset.effectVariableFont !== 'on') return;
+        initialized = true;
+        const chromium = /Chrome|Chromium|Edg\//.test(navigator.userAgent);
+        const cjk = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+        const elements = Array.from(
+          document.querySelectorAll<HTMLElement>(
+            '.weight-shift,.weight-shift-non-centered,.hero-title-text,.hero-title-serif'
           )
         );
-        if (!els.length) return;
-
-        // 1. 集中读取: 连续读取属性不会触发浏览器重排
-        const weights = els.map(function (el) {
-          return parseInt(window.getComputedStyle(el).fontWeight, 10) || 400;
-        });
-
-        // 2. 集中写入: 在浏览器的下一帧统一应用 DOM 和 CSS 修改，防止 Layout Thrashing
-        requestAnimationFrame(function () {
-          els.forEach(function (el, index) {
-            el.setAttribute('data-ws-init', 'true');
-            el.style.setProperty('--ws-base', weights[index]);
-            const targetWeight = Math.min(weights[index] + 300, 900);
-            el.style.setProperty('--ws-target', targetWeight);
-          });
+        // Read all computed weights before mutating attributes or styles.
+        const weights = elements.map((el) => parseInt(getComputedStyle(el).fontWeight, 10) || 400);
+        if (chromium) root.dataset.browserEngine = 'chromium';
+        elements.forEach((el, i) => {
+          const axis = chromium && cjk.test(el.dataset.text || el.textContent || '');
+          if (!axis && !el.matches('.weight-shift,.weight-shift-non-centered')) return;
+          const base = weights[i];
+          const target = el.matches('.hero-title-serif')
+            ? 600
+            : el.matches('.hero-title-text')
+              ? 800
+              : Math.min(900, base + 300);
+          el.style.setProperty('--ws-base', String(base));
+          el.style.setProperty('--ws-target', String(target));
+          if (axis) el.dataset.wsVariableAxis = '';
+          el.dataset.wsInit = 'true';
         });
       }
-      document.addEventListener('DOMContentLoaded', initSmartWeightShift);
-      document.addEventListener('astro:page-load', initSmartWeightShift);
+      window.addEventListener('firestone-effects-change', initSmartWeightShift);
+      initSmartWeightShift();
     </script>
   </body>
 </html>

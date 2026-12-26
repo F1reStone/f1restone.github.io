@@ -33,7 +33,6 @@ const { class: className } = Astro.props;
 ---
 
 <div class={cn('relative ttg-wrapper', className)} data-labels={JSON.stringify(labels)}>
-  <!-- Trigger pill -->
   <button
     type="button"
     class={cn(
@@ -45,21 +44,18 @@ const { class: className } = Astro.props;
     aria-expanded="false"
     aria-label={t('common.themeModeTitle', locale, { mode: labels.system })}
   >
-    <!-- Sun-Moon — shown when data-theme-mode="system" (also pre-bootstrap fallback) -->
+    {/* Sun-Moon — shown when data-theme-mode="system" (also pre-bootstrap fallback) */}
     <span class="ttg-icon ttg-icon-system h-4 w-4" aria-hidden="true">
       <Icon name="sun-moon" size="sm" />
     </span>
-    <!-- Sun -->
     <span class="ttg-icon ttg-icon-light h-4 w-4" aria-hidden="true">
       <Icon name="sun" size="sm" />
     </span>
-    <!-- Moon -->
     <span class="ttg-icon ttg-icon-dark h-4 w-4" aria-hidden="true">
       <Icon name="moon" size="sm" />
     </span>
   </button>
 
-  <!-- Dropdown panel -->
   <div
     class={cn(
       'ttg-panel absolute right-0 top-full mt-2 z-50',

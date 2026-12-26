@@ -96,9 +96,8 @@ const topTags = collectTopProjectTags(projects, PROJECT_TAG_CLOUD_LIMIT);
     </div>
   </section>
 
-  <!-- CTA -->
   <section class="relative z-10 py-[var(--space-section-md)] bg-background">
-    <!-- Mobile: flat section, no card -->
+    {/* Mobile: flat section, no card */}
     <div class="glitch:hidden mx-auto max-w-2xl px-6 text-center" data-reveal>
       <Badge variant="brand" pill class="mb-6">
         {t('projects.ctaBadge', locale)}
@@ -119,7 +118,7 @@ const topTags = collectTopProjectTags(projects, PROJECT_TAG_CLOUD_LIMIT);
       </div>
     </div>
 
-    <!-- Desktop: contained LetterGlitch band with glass card -->
+    {/* Desktop: contained LetterGlitch band with glass card */}
     <LetterGlitchBand>
       <h2 class="font-display text-4xl font-bold text-foreground mb-4 text-balance">
         {t('projects.ctaHeading', locale)}

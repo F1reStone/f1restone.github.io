@@ -1,5 +1,5 @@
 /// <reference types="@webgpu/types" />
-// Rendering algorithms retained from the user's Figma export; only host types/imports changed.
+// Rendering algorithms retained from the user's Figma export; quality controls only affect sampling and geometry.
 import shader from './moving-gradient.wgsl?raw';
 import type { HeroEffect1Options, GradientStop } from './types';
 
@@ -16,7 +16,7 @@ export interface ShaderState {
   outputView: GPUTextureView | null;
   zoomAspect: number;
   minimumZoom: number;
-  pipelineFormat?: GPUTextureFormat;
+  samples: number;
   pipeline: GPURenderPipeline;
   backdropPipeline: GPURenderPipeline;
   bindGroup: GPUBindGroup | null;
@@ -36,7 +36,7 @@ export interface ShaderFrame {
   params: Partial<HeroEffect1Options>;
 }
 
-export function setup(device: GPUDevice, frame: ShaderFrame) {
+export function setup(device: GPUDevice, frame: Pick<ShaderFrame, 'state'>, resolution: number) {
   frame.state.shaderModule = device.createShaderModule({
     code: shader,
   });
@@ -50,8 +50,6 @@ export function setup(device: GPUDevice, frame: ShaderFrame) {
     { right: [-1, 0, 0], up: [0, 1, 0] },
   ];
 
-  // Six 112x112 cube-sphere faces: 76,614 vertices and 150,528 triangles.
-  const resolution = 112;
   const verticesPerFace = (resolution + 1) * (resolution + 1);
   const vertexCount = faces.length * verticesPerFace;
   const triangleCount = faces.length * resolution * resolution * 2;
@@ -155,64 +153,67 @@ export function setup(device: GPUDevice, frame: ShaderFrame) {
   frame.state.minimumZoom = 0.5;
 }
 
+// Compile both pipelines before acquiring the first presentation texture.
+export async function compile(
+  device: GPUDevice,
+  s: ShaderState,
+  format: GPUTextureFormat,
+  sampleCount: number
+) {
+  s.samples = sampleCount;
+  const main = device.createRenderPipelineAsync({
+    layout: 'auto',
+    vertex: {
+      module: s.shaderModule,
+      entryPoint: 'vs_main',
+      buffers: s.vertexBuffers,
+    },
+    fragment: {
+      module: s.shaderModule,
+      entryPoint: 'fs_main',
+      targets: [{ format }],
+    },
+    primitive: {
+      topology: 'triangle-list',
+      frontFace: 'ccw',
+      cullMode: 'back',
+    },
+    depthStencil: {
+      format: 'depth24plus',
+      depthWriteEnabled: true,
+      depthCompare: 'less',
+    },
+    multisample: { count: sampleCount },
+  });
+
+  const backdrop = device.createRenderPipelineAsync({
+    layout: 'auto',
+    vertex: {
+      module: s.shaderModule,
+      entryPoint: 'vs_backdrop',
+    },
+    fragment: {
+      module: s.shaderModule,
+      entryPoint: 'fs_backdrop',
+      targets: [{ format }],
+    },
+    primitive: { topology: 'triangle-list' },
+    depthStencil: {
+      format: 'depth24plus',
+      depthWriteEnabled: false,
+      depthCompare: 'always',
+    },
+    multisample: { count: sampleCount },
+  });
+
+  [s.pipeline, s.backdropPipeline] = await Promise.all([main, backdrop]);
+}
+
 export function render(device: GPUDevice, frame: ShaderFrame) {
   const s = frame.state;
-  const sampleCount = 4;
-
-  if (s.pipelineFormat !== frame.output.format) {
-    s.pipeline = device.createRenderPipeline({
-      layout: 'auto',
-      vertex: {
-        module: s.shaderModule,
-        entryPoint: 'vs_main',
-        buffers: s.vertexBuffers,
-      },
-      fragment: {
-        module: s.shaderModule,
-        entryPoint: 'fs_main',
-        targets: [{ format: frame.output.format }],
-      },
-      primitive: {
-        topology: 'triangle-list',
-        frontFace: 'ccw',
-        cullMode: 'back',
-      },
-      depthStencil: {
-        format: 'depth24plus',
-        depthWriteEnabled: true,
-        depthCompare: 'less',
-      },
-      multisample: { count: sampleCount },
-    });
-
-    s.backdropPipeline = device.createRenderPipeline({
-      layout: 'auto',
-      vertex: {
-        module: s.shaderModule,
-        entryPoint: 'vs_backdrop',
-      },
-      fragment: {
-        module: s.shaderModule,
-        entryPoint: 'fs_backdrop',
-        targets: [{ format: frame.output.format }],
-      },
-      primitive: { topology: 'triangle-list' },
-      depthStencil: {
-        format: 'depth24plus',
-        depthWriteEnabled: false,
-        depthCompare: 'always',
-      },
-      multisample: { count: sampleCount },
-    });
-
-    s.pipelineFormat = frame.output.format;
-    s.bindGroup = null;
-    s.backdropBindGroup = null;
-  }
-
+  const sampleCount = s.samples;
   if (
     !s.depthTexture ||
-    !s.msaaTexture ||
     s.attachmentWidth !== frame.output.width ||
     s.attachmentHeight !== frame.output.height ||
     s.attachmentFormat !== frame.output.format
@@ -224,16 +225,17 @@ export function render(device: GPUDevice, frame: ShaderFrame) {
       s.msaaTexture.destroy();
     }
 
-    s.msaaTexture = device.createTexture({
-      size: {
-        width: frame.output.width,
-        height: frame.output.height,
-        depthOrArrayLayers: 1,
-      },
-      format: frame.output.format,
-      sampleCount: sampleCount,
-      usage: GPUTextureUsage.RENDER_ATTACHMENT,
-    });
+    if (sampleCount > 1)
+      s.msaaTexture = device.createTexture({
+        size: {
+          width: frame.output.width,
+          height: frame.output.height,
+          depthOrArrayLayers: 1,
+        },
+        format: frame.output.format,
+        sampleCount: sampleCount,
+        usage: GPUTextureUsage.RENDER_ATTACHMENT,
+      });
 
     s.depthTexture = device.createTexture({
       size: {
@@ -246,7 +248,7 @@ export function render(device: GPUDevice, frame: ShaderFrame) {
       usage: GPUTextureUsage.RENDER_ATTACHMENT,
     });
 
-    s.msaaView = s.msaaTexture.createView();
+    if (s.msaaTexture) s.msaaView = s.msaaTexture.createView();
     s.depthView = s.depthTexture.createView();
 
     s.attachmentWidth = frame.output.width;
@@ -259,7 +261,9 @@ export function render(device: GPUDevice, frame: ShaderFrame) {
   const aspect = width / height;
   const maximumZoom = 10;
 
-  if (s.zoomAspect !== aspect) {
+  // Only time changes between frames of the same immutable preset.
+  const resized = s.zoomAspect !== aspect;
+  if (resized) {
     const diagonal = Math.sqrt(1 + aspect * aspect);
     const safeRadius = 0.72;
     const cameraDistance = 3;
@@ -282,61 +286,66 @@ export function render(device: GPUDevice, frame: ShaderFrame) {
     s.zoomAspect = aspect;
   }
 
-  const params = frame.params || {};
-  const gradient = params.gradient;
-  const stops =
-    gradient && Array.isArray(gradient.stops) && gradient.stops.length > 0
-      ? gradient.stops
-      : s.defaultGradientStops;
-  const stopCount = Math.min(8, stops.length);
-  const detail = params.detail ?? 1.78;
-  const intensity = params.intensity ?? 4.29;
-  const zoomPercent = params.zoom ?? 72;
-  const clampedZoomPercent = Math.min(100, Math.max(0, zoomPercent));
-  const zoomProgress = clampedZoomPercent / 100;
-  const minimumZoom = s.minimumZoom;
-  const unclampedZoom = minimumZoom * Math.pow(maximumZoom / minimumZoom, zoomProgress);
-  const zoom = Math.min(maximumZoom, Math.max(minimumZoom, unclampedZoom));
+  if (resized) {
+    const params = frame.params || {};
+    const gradient = params.gradient;
+    const stops =
+      gradient && Array.isArray(gradient.stops) && gradient.stops.length > 0
+        ? gradient.stops
+        : s.defaultGradientStops;
+    const stopCount = Math.min(8, stops.length);
+    const detail = params.detail ?? 1.78;
+    const intensity = params.intensity ?? 4.29;
+    const zoomPercent = params.zoom ?? 72;
+    const clampedZoomPercent = Math.min(100, Math.max(0, zoomPercent));
+    const zoomProgress = clampedZoomPercent / 100;
+    const minimumZoom = s.minimumZoom;
+    const unclampedZoom = minimumZoom * Math.pow(maximumZoom / minimumZoom, zoomProgress);
+    const zoom = Math.min(maximumZoom, Math.max(minimumZoom, unclampedZoom));
 
-  const rotationSpeedPercent = params.rotationSpeed ?? 12;
-  const clampedRotationSpeedPercent = Math.min(100, Math.max(0, rotationSpeedPercent));
-  const rotationSpeed = Math.min(0.25, Math.max(0, (clampedRotationSpeedPercent / 100) * 0.25));
-  const morphSpeed = params.morphSpeed ?? 3.74;
-  const material = params.material ?? 0;
-  const shading = material === 0 ? 0 : 0.5;
-  const balancePercent = params.gradientBalance ?? 0;
-  const balance = Math.min(100, Math.max(-100, balancePercent)) / 100;
-  const warp = params.warp ?? 0.26;
-  const twist = params.twist ?? 0.04;
-  const gradientMethod = params.gradientMethod ?? 0;
+    const rotationSpeedPercent = params.rotationSpeed ?? 12;
+    const clampedRotationSpeedPercent = Math.min(100, Math.max(0, rotationSpeedPercent));
+    const rotationSpeed = Math.min(0.25, Math.max(0, (clampedRotationSpeedPercent / 100) * 0.25));
+    const morphSpeed = params.morphSpeed ?? 3.74;
+    const material = params.material ?? 0;
+    const shading = material === 0 ? 0 : 0.5;
+    const balancePercent = params.gradientBalance ?? 0;
+    const balance = Math.min(100, Math.max(-100, balancePercent)) / 100;
+    const warp = params.warp ?? 0.26;
+    const twist = params.twist ?? 0.04;
+    const gradientMethod = params.gradientMethod ?? 0;
 
-  s.uniformData[0] = detail;
-  s.uniformData[1] = (frame.time ?? 0) * 0.001;
-  s.uniformData[2] = aspect;
-  s.uniformData[3] = stopCount;
-  s.uniformData[44] = zoom;
-  s.uniformData[45] = morphSpeed;
-  s.uniformData[46] = material;
-  s.uniformData[47] = rotationSpeed;
-  s.uniformData[48] = balance;
-  s.uniformData[49] = shading;
-  s.uniformData[50] = warp;
-  s.uniformData[51] = intensity;
-  s.uniformData[52] = twist;
-  s.uniformData[53] = gradientMethod;
+    s.uniformData[0] = detail;
+    s.uniformData[1] = (frame.time ?? 0) * 0.001;
+    s.uniformData[2] = aspect;
+    s.uniformData[3] = stopCount;
+    s.uniformData[44] = zoom;
+    s.uniformData[45] = morphSpeed;
+    s.uniformData[46] = material;
+    s.uniformData[47] = rotationSpeed;
+    s.uniformData[48] = balance;
+    s.uniformData[49] = shading;
+    s.uniformData[50] = warp;
+    s.uniformData[51] = intensity;
+    s.uniformData[52] = twist;
+    s.uniformData[53] = gradientMethod;
 
-  for (let i = 0; i < stopCount; i += 1) {
-    const stop = stops[i];
-    const color = stop && stop.color ? stop.color : { r: 0.2, g: 0.5, b: 1, a: 1 };
-    const colorOffset = 4 + i * 4;
-    s.uniformData[colorOffset] = color.r;
-    s.uniformData[colorOffset + 1] = color.g;
-    s.uniformData[colorOffset + 2] = color.b;
-    s.uniformData[colorOffset + 3] = color.a;
-    s.uniformData[36 + i] = stop ? stop.position : 0;
+    for (let i = 0; i < stopCount; i += 1) {
+      const stop = stops[i];
+      const color = stop && stop.color ? stop.color : { r: 0.2, g: 0.5, b: 1, a: 1 };
+      const colorOffset = 4 + i * 4;
+      s.uniformData[colorOffset] = color.r;
+      s.uniformData[colorOffset + 1] = color.g;
+      s.uniformData[colorOffset + 2] = color.b;
+      s.uniformData[colorOffset + 3] = color.a;
+      s.uniformData[36 + i] = stop ? stop.position : 0;
+    }
+
+    device.queue.writeBuffer(s.uniformBuf, 0, s.uniformData);
+  } else {
+    s.uniformData[1] = frame.time * 0.001;
+    device.queue.writeBuffer(s.uniformBuf, 4, s.uniformData, 1, 1);
   }
-
-  device.queue.writeBuffer(s.uniformBuf, 0, s.uniformData);
 
   if (!s.bindGroup) {
     s.bindGroup = device.createBindGroup({
@@ -361,11 +370,11 @@ export function render(device: GPUDevice, frame: ShaderFrame) {
   const pass = encoder.beginRenderPass({
     colorAttachments: [
       {
-        view: s.msaaView,
-        resolveTarget: s.outputView,
+        view: sampleCount === 1 ? s.outputView : s.msaaView,
+        resolveTarget: sampleCount === 1 ? undefined : s.outputView,
         loadOp: 'clear',
         clearValue: { r: 0, g: 0, b: 0, a: 0 },
-        storeOp: 'discard',
+        storeOp: sampleCount === 1 ? 'store' : 'discard',
       },
     ],
     depthStencilAttachment: {

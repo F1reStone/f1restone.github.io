@@ -81,7 +81,8 @@ const LetterGlitch = ({
   /** The same palette as CSS strings, so an untouched cell allocates nothing. */
   const paletteCss = useRef<string[]>([]);
   /** Whether the canvas is in view. The loop does not run when it is not. */
-  const inView = useRef(true);
+  const inView = useRef(false);
+  const lastDraw = useRef(0);
 
   const fontSize = 16;
   const charWidth = 10;
@@ -322,6 +323,14 @@ const LetterGlitch = ({
 
   const animate = () => {
     const now = Date.now();
+    if (
+      document.documentElement.dataset.effectDecorations === 'light' &&
+      now - lastDraw.current < 32
+    ) {
+      animationRef.current = requestAnimationFrame(animate);
+      return;
+    }
+    lastDraw.current = now;
     if (now - lastGlitchTime.current >= glitchSpeed) {
       updateLetters();
       drawLetters();
@@ -341,7 +350,10 @@ const LetterGlitch = ({
     const parent = canvas.parentElement;
     if (!parent) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr =
+      document.documentElement.dataset.effectDecorations === 'light'
+        ? 1
+        : window.devicePixelRatio || 1;
     const rect = parent.getBoundingClientRect();
 
     canvas.width = rect.width * dpr;
@@ -400,12 +412,7 @@ const LetterGlitch = ({
     }
     setPalette(colors);
 
-    resizeCanvas();
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+    let quality: string | undefined;
     const stop = () => {
       if (animationRef.current !== null) {
         cancelAnimationFrame(animationRef.current);
@@ -414,37 +421,40 @@ const LetterGlitch = ({
     };
 
     const start = () => {
-      if (prefersReducedMotion || animationRef.current !== null) return;
+      if (
+        animationRef.current !== null ||
+        !inView.current ||
+        document.hidden ||
+        document.documentElement.dataset.effectDecorations === 'off'
+      )
+        return;
+      if (quality !== document.documentElement.dataset.effectDecorations) {
+        quality = document.documentElement.dataset.effectDecorations;
+        resizeCanvas();
+      }
       // The loop times itself from this instant, so a restart does not fire a
       // burst of catch-up glitches for the time it spent off screen.
       lastGlitchTime.current = Date.now();
       animate();
     };
 
-    /**
-     * The effect is decorative and usually sits at the foot of a page, where
-     * it ran for the whole visit while the reader was somewhere else. It only
-     * runs while it is on screen now.
-     *
-     * Without IntersectionObserver — no browser the theme supports, but the
-     * component also renders in tests and other non-browser hosts — it runs
-     * as before rather than not at all.
-     */
-    let observer: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries.some((entry) => entry.isIntersecting);
-          inView.current = visible;
-          if (visible) start();
-          else stop();
-        },
-        { rootMargin: '100px' }
-      );
-      observer.observe(canvas);
-    } else {
+    const sync = () => {
+      stop();
+      if (document.documentElement.dataset.effectDecorations === 'off') {
+        canvas.width = canvas.height = 0;
+        quality = undefined;
+      }
       start();
-    }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      inView.current = entry.isIntersecting;
+      canvas.toggleAttribute('data-decoration-visible', inView.current);
+      sync();
+      if (inView.current) window.dispatchEvent(new Event('firestone-effect-visible'));
+    });
+    observer.observe(canvas);
+    window.addEventListener('firestone-effects-change', sync);
+    document.addEventListener('visibilitychange', sync);
 
     let resizeTimeout: ReturnType<typeof setTimeout>;
 
@@ -452,8 +462,8 @@ const LetterGlitch = ({
       clearTimeout(resizeTimeout);
       resizeTimeout = setTimeout(() => {
         stop();
-        resizeCanvas();
-        if (inView.current) start();
+        quality = undefined;
+        start();
       }, 100);
     };
 
@@ -462,7 +472,9 @@ const LetterGlitch = ({
     return () => {
       stop();
       clearTimeout(resizeTimeout);
-      observer?.disconnect();
+      observer.disconnect();
+      window.removeEventListener('firestone-effects-change', sync);
+      document.removeEventListener('visibilitychange', sync);
       window.removeEventListener('resize', handleResize);
     };
   }, [glitchSpeed, smooth, useBrandTokens]);

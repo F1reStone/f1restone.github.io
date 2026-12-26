@@ -14,7 +14,7 @@ test('searching from a top-of-page sticky header keeps the page content in place
   await page.goto('/projects/sparkforge/');
 
   const header = page.locator('body > header');
-  const content = page.locator('body > main > main').first();
+  const content = page.locator('#main-content main').first();
   await expect(header).toHaveCSS('position', 'sticky');
   const before = await content.evaluate((el) => el.getBoundingClientRect().top);
 

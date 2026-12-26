@@ -838,8 +838,9 @@ const footerClasses = cn(footerVariants({ background }), className);
 
     const syncFooterAurora = (footer: HTMLElement) => {
       const state = getFooterEffectState();
-      footer.dataset.auroraMotion = state.motion;
-      footer.dataset.auroraQuality = state.quality;
+      const quality = footer.hasAttribute('data-aurora-in-view') ? state.quality : 'low';
+      if (footer.dataset.auroraMotion !== state.motion) footer.dataset.auroraMotion = state.motion;
+      if (footer.dataset.auroraQuality !== quality) footer.dataset.auroraQuality = quality;
 
       const shouldAnimate =
         state.motion === 'dynamic' &&
@@ -872,6 +873,7 @@ const footerClasses = cn(footerVariants({ background }), className);
             const footer = entry.target as HTMLElement;
             footer.toggleAttribute('data-aurora-in-view', entry.isIntersecting);
             syncFooterAurora(footer);
+            if (entry.isIntersecting) window.dispatchEvent(new Event('firestone-effect-visible'));
           });
         },
         { rootMargin: '160px 0px' }

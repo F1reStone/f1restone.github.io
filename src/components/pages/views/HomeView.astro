@@ -39,7 +39,6 @@ const posts = blogItems
   description="兴趣使然的业余玩家/开发者/设计师/内容创作者「FireStone 火石」的个人网站。擅长人机交互、用户体验、游戏玩法设计，也对图像生成 & LLM AI 很感兴趣。目前正在创作概念界面设计、游戏 UI 复刻、个人虚幻引擎分支「SparkForge 燧光」、以及你所看到的这个网站。"
   includePersonSchema={true}
 >
-  <!-- Hero -->
   <Hero layout="split" size="xl" class="invert-section" fullHeight showEffect1 showScrollIndicator>
     <h1
       slot="title"
@@ -62,7 +61,6 @@ const posts = blogItems
     </Fragment>
   </Hero>
 
-  <!-- Portfolio -->
   <section id="work" class="bg-background border-border relative z-10 py-[var(--space-section-md)]">
     <div class="max-w-8xl mx-auto flex flex-col gap-8 px-6">
       <div class="flex flex-col items-center gap-4 text-center" data-reveal>
@@ -101,7 +99,8 @@ const posts = blogItems
             formats={['avif', 'webp']}
             widths={[720, 1440, 1920]}
             sizes="100vw"
-            quality={100}
+            quality={88}
+            fallbackFormat="webp"
             class="about-expand-image"
             loading="lazy"
             decoding="async"
@@ -154,7 +153,6 @@ const posts = blogItems
     </div>
   </section>
 
-  <!-- Blog -->
   <section class="bg-background border-border relative z-10 py-[var(--space-section-md)]">
     <div class="max-w-8xl mx-auto flex flex-col gap-8 px-6">
       <div class="flex flex-col items-center gap-6 text-center" data-reveal>
@@ -232,11 +230,14 @@ const posts = blogItems
       bottom: calc(-1 * var(--about-expand-peek));
       left: 50%;
       width: 100vw;
-      transform: translateX(-50%) scale(var(--about-expand-scale-x, 1), var(--about-expand-scale-y, 1));
+      transform: translateX(-50%)
+        scale(var(--about-expand-scale-x, 1), var(--about-expand-scale-y, 1));
       transform-origin: center;
       border-radius: calc(var(--about-expand-radius) * (1 - var(--about-expand-progress)));
       overflow: hidden;
       background: var(--color-background-secondary);
+    }
+    .about-expand[data-about-active] .about-expand-surface {
       will-change: transform;
     }
 
@@ -266,6 +267,7 @@ const posts = blogItems
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const states = sections.map((section) => ({
         section,
+        surface: section.querySelector<HTMLElement>('.about-expand-surface'),
         progress: -1,
         documentTop: 0,
         targetScaleX: 1,
@@ -273,11 +275,13 @@ const posts = blogItems
         measured: false,
       }));
       let frame = 0;
+      let active = false;
+      const mode = () => document.documentElement.dataset.effectScrollMotion;
 
       const measure = () => {
         states.forEach((state) => {
           state.documentTop = state.section.getBoundingClientRect().top + window.scrollY;
-          const surface = state.section.querySelector<HTMLElement>('.about-expand-surface');
+          const surface = state.surface;
           if (surface) {
             const shell = state.section.querySelector<HTMLElement>('.about-expand-shell');
             const shellStyles = shell ? getComputedStyle(shell) : null;
@@ -293,11 +297,13 @@ const posts = blogItems
             state.targetScaleY = targetHeight / expandedHeight;
           }
           state.measured = true;
+          state.progress = -1;
         });
       };
 
       const apply = () => {
         frame = 0;
+        if (!active) return;
         if (states.some((state) => !state.measured)) measure();
 
         const viewport = window.innerHeight;
@@ -320,11 +326,12 @@ const posts = blogItems
           // while remaining directly linked to the scroll position. Invert it
           // so the expanded state comes first and the rounded state settles in.
           // Reduced motion shows the settled rounded window without motion.
-          const progress = reduceMotion.matches ? 0 : 1 - raw * raw * (3 - 2 * raw);
+          const progress =
+            reduceMotion.matches || mode() !== 'full' ? 0 : 1 - raw * raw * (3 - 2 * raw);
           if (progress === state.progress) return;
           state.progress = progress;
           state.section.style.setProperty('--about-expand-progress', progress.toFixed(4));
-          const surface = state.section.querySelector<HTMLElement>('.about-expand-surface');
+          const surface = state.surface;
           if (surface) {
             const contraction = 1 - progress;
             const scaleX = 1 + (state.targetScaleX - 1) * contraction;
@@ -336,7 +343,7 @@ const posts = blogItems
       };
 
       const schedule = () => {
-        if (frame) return;
+        if (frame || !active) return;
         frame = requestAnimationFrame(apply);
       };
 
@@ -347,12 +354,34 @@ const posts = blogItems
         schedule();
       };
 
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', remeasure, { passive: true });
+      const updateActivity = () => {
+        active = sections.some((section) => section.hasAttribute('data-about-active'));
+        window.removeEventListener('scroll', schedule);
+        if (active && mode() === 'full' && !reduceMotion.matches)
+          window.addEventListener('scroll', schedule, { passive: true });
+        remeasure();
+      };
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries)
+            entry.target.toggleAttribute('data-about-active', entry.isIntersecting);
+          updateActivity();
+        },
+        { rootMargin: '160px' }
+      );
+      sections.forEach((section) => observer.observe(section));
+      let previousMode = mode();
+      window.addEventListener('firestone-effects-change', () => {
+        if (mode() === previousMode) return;
+        previousMode = mode();
+        updateActivity();
+      });
+      // Browser chrome resizing the visual viewport does not change the section width.
+      const sizes = new ResizeObserver(remeasure);
+      sections.forEach((section) => sizes.observe(section));
       window.addEventListener('orientationchange', remeasure, { passive: true });
       window.addEventListener('load', remeasure);
-      reduceMotion.addEventListener('change', schedule);
-      document.fonts?.ready.then(remeasure).catch(() => {});
+      reduceMotion.addEventListener('change', updateActivity);
       // The CJK webfont is applied after first paint, so its swap can change
       // preceding section heights. Re-measure instead of keeping the initial
       // fallback-font offset.
@@ -362,42 +391,5 @@ const posts = blogItems
     }
 
     initAboutExpansion();
-  </script>
-
-  <script>
-    function initCountup() {
-      const counters = document.querySelectorAll<HTMLElement>(
-        '[data-countup]:not([data-countup-init])'
-      );
-      if (counters.length === 0) return;
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            observer.unobserve(entry.target);
-            const el = entry.target as HTMLElement;
-            const target = parseInt(el.dataset.countup ?? '0', 10);
-            const suffix = el.dataset.suffix ?? '';
-            const duration = 1200;
-            const start = performance.now();
-            const tick = (now: number) => {
-              const elapsed = now - start;
-              const progress = Math.min(elapsed / duration, 1);
-              const eased = 1 - Math.pow(1 - progress, 3);
-              el.textContent = Math.round(eased * target) + suffix;
-              if (progress < 1) requestAnimationFrame(tick);
-            };
-            requestAnimationFrame(tick);
-          });
-        },
-        { threshold: 0.4 }
-      );
-      counters.forEach((el) => {
-        el.dataset.countupInit = 'true';
-        observer.observe(el);
-      });
-    }
-
-    initCountup();
   </script>
 </LandingLayout>

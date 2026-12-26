@@ -77,7 +77,6 @@ const hasMedia = slides.length > 0;
         'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14',
       ]}
     >
-      <!-- Text column -->
       <div class="animate-hero-stagger min-w-0 self-center">
         {/* Project logo — Chameleon pattern: inline SVG with `fill="currentColor"`
              inherits text-foreground and auto-adapts to light/dark mode.
@@ -156,7 +155,7 @@ const hasMedia = slides.length > 0;
         )}
       </div>
 
-      <!-- Media column (carousel, single image, or branded placeholder) -->
+      {/* Media column (carousel, single image, or branded placeholder) */}
       <div class="animate-hero-slide-up [animation-delay:300ms]">
         {hasMedia ? (
           <ProjectCarousel slides={slides} label={`${title} screenshots`} />

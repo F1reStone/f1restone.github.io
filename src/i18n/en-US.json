@@ -230,9 +230,9 @@
     "namedTheme": "{name} theme"
   },
   "effects": {
-    "trigger": "Motion Effects",
-    "title": "Motion Effects",
-    "description": "Adjust the site's motion effects. The site chooses suitable defaults based on your device; these settings may be lost after reload if preference storage is restricted by your browser.",
+    "trigger": "Visual effects",
+    "title": "Visual effects",
+    "description": "Auto adjusts each effect to your device. Reduced motion takes priority.",
     "heroGradient": "Hero dynamic gradient",
     "heroGradientDescription": "Choose dynamic gradient or a still image. Not recommended on devices with limited GPU performance.",
     "footerGradientQuality": "Footer gradient quality",
@@ -249,11 +249,23 @@
       "low": "Low",
       "high": "High",
       "off": "Off",
-      "on": "On"
+      "on": "On",
+      "auto": "Auto",
+      "full": "Full",
+      "balanced": "Balanced",
+      "light": "Light",
+      "simple": "Simple"
     },
     "reset": "Reset defaults",
     "save": "Save",
-    "ariaLabel": "Motion effect settings"
+    "ariaLabel": "Visual effects settings",
+    "current": "Current",
+    "headerBlur": "Header blur",
+    "headerBlurDescription": "High uses five blur layers. Low uses a tinted gradient.",
+    "scrollMotion": "Scroll effects",
+    "scrollMotionDescription": "Control the homepage backdrop and content reveals.",
+    "decorations": "Decorative motion",
+    "decorationsDescription": "Control the logo marquee, typing and animated letters."
   },
   "search": {
     "placeholder": "Search FireStone…",
@@ -302,7 +314,7 @@
     }
   },
   "footer": {
-    "copyright": "Copyright © {year} FireStone. All Rights Reserved.",
+    "copyright": "© {year} FireStone",
     "credit": "Theme by <a href=\"https://hansmartens.dev\" class=\"transition-colors hover:text-foreground focus-visible:text-foreground\" target=\"_blank\" rel=\"noopener noreferrer\">Hans Martens Dev</a>",
     "builtWith": "Built with Astro Rocket",
     "followOn": "Follow FireStone on {platform}",

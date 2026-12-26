@@ -138,10 +138,9 @@ const schemas = faqSchema ? [blogPostingSchema, faqSchema] : [blogPostingSchema]
   localeAlternates={postTranslations}
 >
   <Header slot="header" position="fixed" showCta={false} maxWidth="8xl" />
-  <!-- FireStone: [Update Header maxWidth] -->
+  {/* FireStone: [Update Header maxWidth] */}
 
   <div class="min-h-screen">
-    <!-- Article Hero -->
     <ArticleHero
       title={title}
       description={description}
@@ -195,21 +194,17 @@ const schemas = faqSchema ? [blogPostingSchema, faqSchema] : [blogPostingSchema]
             </div>
           )}
 
-          <!-- Article Content -->
           <div class="prose prose-lg max-w-none">
             <slot />
           </div>
 
-          <!-- Article Footer -->
           <footer class="border-border mt-12 border-t pt-8" data-reveal>
             <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-              <!-- Back link -->
               <Button href={localizedPath('/blog', locale)} variant="secondary" size="sm">
                 <Icon name="chevron-left" size="sm" />
                 {t('blog.backToBlog', locale)}
               </Button>
 
-              <!-- Share buttons -->
               <ShareButtons title={title} url={fullUrl} />
             </div>
           </footer>
@@ -230,7 +225,6 @@ const schemas = faqSchema ? [blogPostingSchema, faqSchema] : [blogPostingSchema]
 
     {showComments && <Comments />}
 
-    <!-- Related Posts -->
     {tags.length > 0 && (
       <div class="mx-auto max-w-8xl px-6" data-reveal>
         <RelatedPosts currentSlug={slug} tags={tags} locale={locale} maxPosts={3} />

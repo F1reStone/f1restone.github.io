@@ -89,7 +89,8 @@ const readingTime = getReadingTime(body ?? description);
         <Picture
           src={image}
           alt={title}
-          widths={[320, 640, 960]}
+          fallbackFormat="webp"
+          widths={[320, 640, 960, 1280]}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 400px"
           formats={['avif', 'webp']}
           class="h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-fluid)] group-hover:scale-105"
@@ -167,7 +168,7 @@ const readingTime = getReadingTime(body ?? description);
 
   /* 1. Pure blur layer (no opacity animation, avoiding WebKit/Blink blur bugs). */
   .blog-card-blur {
-    backdrop-filter: blur(0px);
+    backdrop-filter: none;
     transition:
       backdrop-filter 500ms var(--ease-fluid),
       -webkit-backdrop-filter 500ms var(--ease-fluid);
@@ -184,7 +185,7 @@ const readingTime = getReadingTime(body ?? description);
      collapse the standard property out of the production bundle. */
   @supports (-webkit-backdrop-filter: blur(0px)) {
     .blog-card-blur {
-      -webkit-backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: none;
     }
 
     .group:hover .blog-card-blur,

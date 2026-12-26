@@ -230,9 +230,9 @@
     "namedTheme": "{name} 主题"
   },
   "effects": {
-    "trigger": "动态效果",
-    "title": "动态效果",
-    "description": "调整网站中的动态效果。默认会根据设备性能为您自动选择合适的效果；如果限制了 Cookie 偏好存储，这些设置可能会在刷新后丢失。",
+    "trigger": "视觉效果",
+    "title": "视觉效果",
+    "description": "自动模式根据设备性能逐项调整。系统减少动态效果设置优先。",
     "heroGradient": "首屏流体渐变效果",
     "heroGradientDescription": "选择展示动态或静态流体渐变。不建议在 GPU 性能有限的设备上开启。",
     "footerGradientQuality": "页脚动态渐变质量",
@@ -249,11 +249,23 @@
       "low": "低",
       "high": "高",
       "off": "关",
-      "on": "开"
+      "on": "开",
+      "auto": "自动",
+      "full": "完整",
+      "balanced": "均衡",
+      "light": "轻量",
+      "simple": "简化"
     },
     "reset": "恢复默认",
     "save": "保存",
-    "ariaLabel": "动态效果设置"
+    "ariaLabel": "视觉效果设置",
+    "current": "当前",
+    "headerBlur": "导航栏背景模糊",
+    "headerBlurDescription": "高档使用五层渐进模糊，低档使用背景色透明度渐变。",
+    "scrollMotion": "滚动联动效果",
+    "scrollMotionDescription": "控制首页背景收缩和内容进入效果。",
+    "decorations": "装饰动画",
+    "decorationsDescription": "控制技术栈滚动、打字动画和字符背景。"
   },
   "search": {
     "placeholder": "搜索 FireStone…",
@@ -302,7 +314,7 @@
     }
   },
   "footer": {
-    "copyright": "Copyright © {year} FireStone. All Rights Reserved.",
+    "copyright": "© {year} FireStone",
     "credit": "主题来自 <a href=\"https://hansmartens.dev\" class=\"transition-colors hover:text-foreground focus-visible:text-foreground\" target=\"_blank\" rel=\"noopener noreferrer\">Hans Martens Dev</a>",
     "builtWith": "使用 Astro Rocket 构建",
     "followOn": "在 {platform} 上关注 FireStone",

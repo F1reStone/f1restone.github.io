@@ -42,9 +42,8 @@ const {
 const readingTime = getReadingTime(body ?? description);
 ---
 
-<!-- FireStone: [Immersive Article Hero with cover background, blur, and invert-section] -->
+{/* FireStone: [Immersive Article Hero with cover background, blur, and invert-section] */}
 <header class="relative isolate overflow-hidden min-h-[70svh] flex flex-col justify-center invert-section">
-  <!-- Background Image Layer -->
   <div class="absolute inset-0 -z-20 w-full h-full bg-[#080C13]">
     {svgSlug ? (
       <div
@@ -66,13 +65,10 @@ const readingTime = getReadingTime(body ?? description);
     ) : null}
   </div>
 
-  <!-- 压低亮度并做毛玻璃处理 -->
   <div class="absolute inset-0 -z-10 bg-black/40 backdrop-blur-sm"></div>
 
-  <!-- Content Container -->
   <div class="relative z-10 mx-auto w-full max-w-8xl px-6 pt-24 pb-16">
     <div class="max-w-4xl animate-hero-stagger">
-      <!-- Tags -->
       {tags.length > 0 && (
         <div class="mb-[var(--space-heading-gap)] flex flex-wrap items-center gap-2">
           {tags.map((tag, index) => (
@@ -90,19 +86,15 @@ const readingTime = getReadingTime(body ?? description);
         </div>
       )}
 
-      <!-- Title (复用主页的 hero-title-text) -->
       <h1 class="hero-title-wrapper !text-[clamp(2.5rem,6vw,4.5rem)] sm:!text-5xl md:!text-6xl tracking-tight z-10 relative mb-6">
         <span class="hero-title-text">{title}</span>
       </h1>
 
-      <!-- Description -->
       <p class="hero-description-text text-lg leading-relaxed max-w-2xl mb-[var(--space-stack-lg)]">
         {description}
       </p>
 
-      <!-- Meta info -->
       <div class="flex flex-wrap items-center gap-[var(--space-stack-lg)] text-sm text-foreground-muted">
-        <!-- Published date -->
         <div class="flex items-center gap-2 font-mono text-foreground/75">
           <svg
             class="h-5 w-5"
@@ -145,7 +137,6 @@ const readingTime = getReadingTime(body ?? description);
 
         <div class="h-8 w-[1.5px] bg-foreground-subtle/30 hidden md:block"></div>
 
-        <!-- Reading time -->
         <div class="flex items-center gap-2 font-mono text-foreground/75">
           <svg
             class="h-5 w-5"

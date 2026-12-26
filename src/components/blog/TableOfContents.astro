@@ -59,7 +59,7 @@ const Wrapper = collapsible ? 'details' : 'nav';
       </p>
     )}
     <ul class:list={['space-y-1.5 text-sm border-l border-border relative', collapsible && 'mt-4']}>
-      <!-- FireStone: 永久常驻的双节点设计，解决 appendChild 导致的滚动锚定 Bug，支持硬件加速 -->
+      {/* Keep both nodes mounted to preserve scroll anchoring. */}
       <li
         class="list-none toc-indicator absolute top-0 left-0 w-[4px] rounded-full bg-brand-500 opacity-0"
         data-toc-ghost
@@ -176,9 +176,8 @@ const Wrapper = collapsible ? 'details' : 'nav';
       const syncLenisPrevent = () => {
         toc.toggleAttribute('data-lenis-prevent', toc.scrollHeight > toc.clientHeight + 1);
       };
-      syncLenisPrevent();
       new ResizeObserver(syncLenisPrevent).observe(toc);
-      document.fonts?.ready.then(syncLenisPrevent).catch(() => {});
+      document.fonts?.addEventListener('loadingdone', syncLenisPrevent);
     }
 
     // Close a mobile disclosure after choosing a section, retaining native anchor navigation.
@@ -211,7 +210,7 @@ const Wrapper = collapsible ? 'details' : 'nav';
 
       for (const a of links) {
         const isActive = a.getAttribute('data-toc-link') === slug;
-        a.setAttribute('data-active', isActive ? 'true' : 'false');
+        if (a.dataset.active !== String(isActive)) a.dataset.active = String(isActive);
         if (isActive) newLink = a;
       }
 
@@ -228,31 +227,33 @@ const Wrapper = collapsible ? 'details' : 'nav';
           const isMovingDown = newLink.offsetTop > currentLink.offsetTop;
 
           if (oldDepth !== newDepth) {
-            /* === WinUI 3 Morphing Animation === */
-            // 1. 设置残影(Ghost)的初始状态（替代克隆节点），确保不透明度为 1
-            ghostInd.style.transition = 'none';
-            ghostInd.style.height = `${currentLink.offsetHeight}px`;
+            // Explicit keyframes avoid flushing layout to restart the morph.
+            const previous = `translate3d(${currentLink.offsetLeft}px, ${currentLink.offsetTop}px, 0)`;
+            const next = `translate3d(${newLink.offsetLeft}px, ${newLink.offsetTop}px, 0)`;
+            const oldHeight = currentLink.offsetHeight;
+            const newHeight = newLink.offsetHeight;
+            for (const el of [ghostInd, mainInd]) {
+              el.getAnimations().forEach((animation) => animation.cancel());
+              el.style.transition = 'none';
+              el.style.opacity = '1';
+            }
+            ghostInd.style.height = `${oldHeight}px`;
+            mainInd.style.height = `${newHeight}px`;
             ghostInd.style.transformOrigin = isMovingDown ? 'center bottom' : 'center top';
-            ghostInd.style.transform = `translate3d(${currentLink.offsetLeft}px, ${currentLink.offsetTop}px, 0) scaleY(1)`;
-            ghostInd.style.opacity = '1';
-
-            // 2. 设置本体(Main)的初始状态
-            mainInd.style.transition = 'none';
-            mainInd.style.height = `${newLink.offsetHeight}px`;
             mainInd.style.transformOrigin = isMovingDown ? 'center top' : 'center bottom';
-            mainInd.style.transform = `translate3d(${newLink.offsetLeft}px, ${newLink.offsetTop}px, 0) scaleY(0)`;
-            mainInd.style.opacity = '1';
-
-            // 强制浏览器应用上述初始帧 (避免动画不生效)
-            void ghostInd.offsetWidth;
-            void mainInd.offsetWidth;
-
-            // 3. 执行物理动效 (恢复纯 scaleY 缩放，去除 opacity 渐隐，找回 WinUI 质感)
-            ghostInd.style.transition = 'transform 500ms var(--ease-fluid)';
-            ghostInd.style.transform = `translate3d(${currentLink.offsetLeft}px, ${currentLink.offsetTop}px, 0) scaleY(0)`;
-
-            mainInd.style.transition = 'transform 500ms var(--ease-fluid)';
-            mainInd.style.transform = `translate3d(${newLink.offsetLeft}px, ${newLink.offsetTop}px, 0) scaleY(1)`;
+            ghostInd.style.transform = previous + ' scaleY(0)';
+            mainInd.style.transform = next + ' scaleY(1)';
+            const timing = { duration: 500, easing: 'cubic-bezier(0.16,1,0.3,1)' };
+            if (document.documentElement.dataset.effectScrollMotion === 'full') {
+              ghostInd.animate(
+                [{ transform: previous + ' scaleY(1)' }, { transform: ghostInd.style.transform }],
+                timing
+              );
+              mainInd.animate(
+                [{ transform: next + ' scaleY(0)' }, { transform: mainInd.style.transform }],
+                timing
+              );
+            }
           } else {
             /* === Standard Slide === */
             ghostInd.style.opacity = '0'; // 同层级滑动时立刻隐藏残影

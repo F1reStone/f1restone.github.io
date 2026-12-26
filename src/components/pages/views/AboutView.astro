@@ -175,11 +175,9 @@ const favoriteGames = [
     </p>
   </Hero>
 
-  <!-- About -->
   <section class="py-[var(--space-section-md)] bg-background">
     <div class="mx-auto max-w-8xl px-6">
       <div class="grid gap-12 lg:grid-cols-2">
-        <!-- Left: text -->
         <div class="flex flex-col gap-4 z-10" data-reveal="right" data-reveal-ease="smooth">
           <div class="flex flex-col gap-6">
             <Badge variant="brand" pill class="self-start">
@@ -237,7 +235,6 @@ const favoriteGames = [
             也许样样都会，但样样都不太精，因此，无论在哪个领域，都还请多指教。
           </p>
         </div>
-        <!-- FireStone: 响应式图片 -->
         <div
           class="flex justify-center lg:justify-end items-center w-full h-full mt-12 lg:mt-0 z-0"
           data-reveal="left"
@@ -250,7 +247,6 @@ const favoriteGames = [
             class="w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[360px] xl:max-w-[400px] h-auto object-contain drop-shadow-2xl pointer-events-none transition-all duration-500"
             loading="eager"
           />
-          <!-- 当为黑白 Logo 时，需加入 dark:invert -->
         </div>
       </div>
     </div>
@@ -263,11 +259,9 @@ const favoriteGames = [
     background="primary"
   />
 
-  <!-- My Game Fav -->
   <section class="py-[var(--space-section-md)] bg-background">
     <div class="mx-auto max-w-8xl px-6">
       <div class="grid gap-12 lg:grid-cols-2">
-        <!-- Left: header -->
         <div class="flex flex-col gap-4" data-reveal="right" data-reveal-ease="smooth">
           <div class="flex flex-col gap-6">
             <Badge variant="brand" pill class="self-start">
@@ -276,7 +270,6 @@ const favoriteGames = [
             <h2 class="font-display text-4xl font-bold text-foreground">我的游戏偏好</h2>
           </div>
         </div>
-        <!-- Right: intro -->
         <p
           class="text-lg text-foreground-muted leading-relaxed"
           data-reveal="left"
@@ -299,7 +292,6 @@ const favoriteGames = [
     </div>
   </section>
 
-  <!-- My Game List -->
   <section class="pb-[var(--space-section-md)] bg-background">
     <div class="mx-auto max-w-8xl px-6">
       <div class="flex flex-col gap-4 mb-6" data-reveal>
@@ -313,9 +305,7 @@ const favoriteGames = [
         </div>
       </div>
 
-      <!-- FireStone: Adaptive Game Grid (Steam Inventory Style) -->
-      <!-- 网格系统：手机端2列，折叠屏和平板3/4/5列，桌面端5/6/7列 -->
-      <!-- 接入原生 data-reveal-children 响应式梯次淡入 -->
+      {/* FireStone: Adaptive Game Grid (Steam Inventory Style) */}
       <div
         class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 3xl:grid-cols-7 gap-4 md:gap-5"
         data-reveal-children
@@ -329,7 +319,6 @@ const favoriteGames = [
               target="_blank"
               class="group relative overflow-hidden aspect-[2/3] bg-background-tertiary border-border/50 hover-glow-box block w-full h-full"
             >
-              <!-- 游戏封面 (悬停轻微缩放) -->
               {typeof game.image === 'string' ? (
                 /* 远程图片：src 为 string，必须提供 width/height */
                 <Picture
@@ -353,20 +342,13 @@ const favoriteGames = [
                   decoding="async"
                 />
               )}
-              <!-- 渐进式毛玻璃遮罩 (底层背景) 扩大覆盖范围 (将 inset-0 改为 -inset-4) 以解决模糊覆盖缝隙 -->
+              {/* Extend the blur past the mask edges to avoid seams. */}
               <div class="game-card-overlay absolute -inset-4 opacity-0 transition-opacity duration-500 ease-[var(--ease-fluid)] group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100 pointer-events-none" />
 
-              <!-- 右上角悬浮跳转图标 (调用全局 glass-panel 与 hover-glow-icon/box) -->
-              <!-- <div class="absolute top-2.5 right-2.5 opacity-0 scale-75 transition-all duration-500 ease-[var(--ease-bouncy)] group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:scale-100 group-focus-visible:scale-100 group-active:opacity-100 group-active:scale-100"> -->
-              <!-- <span class="flex items-center justify-center w-8 h-8 rounded-full glass-panel hover-glow-box hover-solid-fill text-white shadow-lg"> -->
-              <!-- <Icon name="arrow-up-right" size="sm" class="w-4 h-4" /> -->
-              <!-- </span> -->
-              <!-- </div> -->
               <span class="game-card-btn absolute top-2.5 right-2.5 flex items-center justify-center w-8 h-8 rounded-full glass-panel hover-glow-box hover-solid-fill text-white shadow-lg">
                 <Icon name="arrow-up-right" size="sm" class="w-4 h-4" />
               </span>
 
-              <!-- 底部游戏名称 (悬停向上滑入) -->
               <div class="absolute bottom-0 left-0 right-0 p-4 translate-y-4 opacity-0 transition-all duration-500 ease-[var(--ease-bouncy)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:translate-y-0 group-active:opacity-100 pointer-events-none">
                 <h3 class="font-display font-bold text-xl sm:text-lg md:text-md lg:text-xl xl:text-lg 2xl:text-xl text-foreground tracking-tight leading-tight">
                   {game.name}

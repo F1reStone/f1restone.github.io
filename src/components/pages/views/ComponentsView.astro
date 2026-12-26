@@ -59,7 +59,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
   noindex={true}
   footerBackground="secondary"
 >
-  <!-- Hero Section -->
   <Hero layout="split" size="lg">
     <Badge slot="badge" variant="brand" pill>
       50+ 生产就绪的组件
@@ -88,9 +87,8 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
     </Fragment>
   </Hero>
 
-  <!-- Components Showcase -->
   <div class="mx-auto max-w-8xl px-6 py-20 space-y-32">
-    <!-- SparkFlow interaction primitives are shown first because they power the site-wide motion language. -->
+    {/* SparkFlow interaction primitives are shown first because they power the site-wide motion language. */}
     <section id="sparkflow" class="component-showcase scroll-mt-32">
       <div class="showcase-header flex-wrap gap-2">
         <span class="showcase-label">SparkFlow Interactions</span>
@@ -130,7 +128,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
         <div class="space-y-3">
           <p class="text-xs font-mono uppercase tracking-widest text-foreground-muted">Outline</p>
           <code class="block text-xs text-foreground-muted">hover-glow-outline</code>
-          <!-- Isolate outline glow from the solid fill bundled with the outline Button variant. -->
+          {/* Isolate outline glow from the solid fill bundled with the outline Button variant. */}
           <button
             type="button"
             class="glass-panel hover-glow-outline rounded-full px-5 py-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -183,8 +181,8 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Content patterns are demonstrated near the top so MDX authors can
-         verify the privacy-friendly embed and data-display primitive quickly. -->
+    {/* Content patterns are demonstrated near the top so MDX authors can
+         verify the privacy-friendly embed and data-display primitive quickly. */}
     <section class="component-showcase">
       <div class="showcase-header flex-wrap gap-2">
         <span class="showcase-label">Content Patterns</span>
@@ -204,7 +202,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Showcase both authoring layouts without configuring a live signup endpoint. -->
+    {/* Showcase both authoring layouts without configuring a live signup endpoint. */}
     <section class="component-showcase">
       <div class="showcase-header">
         <span class="showcase-label">Newsletter</span>
@@ -221,7 +219,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Hero Section -->
     <section id="hero" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -237,7 +234,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Hero - Split Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Split Layout</span>
@@ -283,7 +279,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Hero - Centered Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Centered Layout</span>
@@ -314,7 +309,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Stack Marquee (double row) -->
+        {/* Stack Marquee (double row) */}
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Stack Marquee</span>
@@ -330,9 +325,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Hero Backgrounds Grid -->
         <div class="grid gap-6 lg:grid-cols-2">
-          <!-- Secondary Background -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Secondary Background</span>
@@ -345,7 +338,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Gradient Background -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Gradient Background</span>
@@ -363,7 +355,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Inverted Background (Full Width) -->
+        {/* Inverted Background (Full Width) */}
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Inverted Background</span>
@@ -400,7 +392,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Size Variations -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Size Variations</span>
@@ -427,7 +418,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Props Reference -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Available Props</span>
@@ -486,7 +476,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Layout Section (Header & Footer) -->
+    {/* Layout Section (Header & Footer) */}
     <section id="layout" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -502,7 +492,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Header Default Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Default Layout</span>
@@ -525,7 +514,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Minimal Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Minimal Layout</span>
@@ -542,7 +530,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Nav-only (no actions) -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Nav Only</span>
@@ -564,7 +551,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Header Size Variants -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Size Variants</span>
@@ -600,7 +586,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Header Background Variants -->
+        {/* Header Background Variants */}
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Background Variants</span>
@@ -608,7 +594,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
           <div class="showcase-content !p-0 overflow-hidden rounded-b-xl">
             <div class="divide-y divide-border">
-              <!-- Default with blur -->
               <div class="relative">
                 <div class="absolute inset-0 bg-gradient-to-r from-brand-100 to-brand-200 dark:from-brand-900/30 dark:to-brand-800/30"></div>
                 <div class="relative">
@@ -631,7 +616,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
                   />
                 </div>
               </div>
-              <!-- Solid -->
               <div>
                 <div class="bg-background-secondary/50 px-4 py-2 border-b border-border">
                   <span class="text-xs font-mono text-foreground-muted">background="solid"</span>
@@ -649,7 +633,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
                   ]}
                 />
               </div>
-              <!-- Transparent on light image -->
+              {/* Transparent on light image */}
               <div class="relative overflow-hidden">
                 <div
                   class="absolute inset-0 bg-cover bg-center grayscale brightness-150 opacity-60"
@@ -677,7 +661,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
                   />
                 </div>
               </div>
-              <!-- Transparent on dark (inverted colors) -->
+              {/* Transparent on dark (inverted colors) */}
               <div
                 class="relative bg-cover bg-center"
                 style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&h=200&fit=crop&q=80');"
@@ -710,7 +694,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Header Props Reference -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Header Props</span>
@@ -798,7 +781,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Footer Component -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Footer - Simple Layout</span>
@@ -817,7 +799,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Footer Minimal Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Minimal Layout</span>
@@ -828,7 +809,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Footer Stacked Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Stacked Layout</span>
@@ -852,7 +832,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Footer Columns Layout -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Columns Layout</span>
@@ -900,7 +879,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Footer Props Reference -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Footer Props</span>
@@ -965,7 +943,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Design Tokens -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Navigation Design Tokens</span>
@@ -984,7 +961,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- CTA Default Variant -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">CTA - Default Variant</span>
@@ -1010,7 +986,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- CTA Invert Variant -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">CTA - Invert Variant</span>
@@ -1034,7 +1009,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- CTA Size Variants -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">CTA - Size Variants</span>
@@ -1057,7 +1031,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Buttons Section -->
     <section id="buttons" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -1073,7 +1046,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Button Variants -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Variants</span>
@@ -1091,7 +1063,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Button Sizes -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Sizes</span>
@@ -1106,7 +1077,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Button States & Icons -->
         <div class="grid gap-6 lg:grid-cols-2">
           <div class="component-showcase">
             <div class="showcase-header">
@@ -1146,7 +1116,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Form Inputs Section -->
     <section id="inputs" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -1163,7 +1132,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
 
       <div class="space-y-6">
         <div class="grid gap-6 lg:grid-cols-2">
-          <!-- Text Input -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Text Input</span>
@@ -1181,7 +1149,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Input with Icons -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Input with Icons</span>
@@ -1199,7 +1166,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Textarea -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Textarea</span>
@@ -1215,7 +1181,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Select -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Select</span>
@@ -1236,7 +1201,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Checkboxes -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Checkboxes</span>
@@ -1253,7 +1217,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Radio Buttons -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Radio Buttons</span>
@@ -1272,7 +1235,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Radio Cards - Full width -->
+        {/* Radio Cards - Full width */}
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Plan Selection</span>
@@ -1306,7 +1269,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Switch -->
         <div class="grid gap-6 lg:grid-cols-2">
           <div class="component-showcase">
             <div class="showcase-header">
@@ -1342,7 +1304,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Segmented Control -->
         <div class="grid gap-6 lg:grid-cols-2">
           <div class="component-showcase">
             <div class="showcase-header">
@@ -1404,7 +1365,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Feedback Section -->
     <section id="feedback" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -1419,7 +1379,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Badges -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Badges</span>
@@ -1448,7 +1407,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Alerts -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Alerts</span>
@@ -1476,7 +1434,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Toast -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Toast Notifications</span>
@@ -1489,7 +1446,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Overlays Section -->
     <section id="overlays" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -1504,7 +1460,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="grid gap-6 lg:grid-cols-2">
-        <!-- Dialog -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Dialog</span>
@@ -1539,7 +1494,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Dropdown -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Dropdown</span>
@@ -1564,7 +1518,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Tooltips -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Tooltips</span>
@@ -1596,7 +1549,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Tabs -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Tabs</span>
@@ -1631,7 +1583,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Navigation Section -->
     <section id="navigation" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -1646,7 +1597,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Vertical Tabs - Basic -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Vertical Tabs</span>
@@ -1695,7 +1645,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Vertical Tabs - With Icons -->
+        {/* Vertical Tabs - With Icons */}
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">With Icons</span>
@@ -1760,7 +1710,7 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Vertical Tabs - Bottom Sheet Variant -->
+        {/* Vertical Tabs - Bottom Sheet Variant */}
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Bottom Sheet (Mobile)</span>
@@ -1816,7 +1766,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Props Reference -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Available Props</span>
@@ -1878,7 +1827,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Pagination -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Pagination</span>
@@ -1926,7 +1874,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Data Display Section -->
     <section id="data" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -1941,7 +1888,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Card Variants -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Card Variants</span>
@@ -1973,7 +1919,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Cards with Icon -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Cards with Icons</span>
@@ -2032,7 +1977,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Simple Cards -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Simple Cards</span>
@@ -2064,7 +2008,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Custom Content Cards -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Custom Layouts</span>
@@ -2072,7 +2015,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
           <div class="showcase-content">
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              <!-- Stats Card -->
               <Card>
                 <div class="text-center">
                   <p class="text-xs font-medium text-foreground-subtle uppercase tracking-wider">
@@ -2086,7 +2028,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
                 </div>
               </Card>
 
-              <!-- User Profile Card -->
               <Card>
                 <div class="flex items-center gap-4">
                   <Avatar size="lg" src="https://i.pravatar.cc/150?img=32" alt="Sarah Chen" />
@@ -2103,7 +2044,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
                 </div>
               </Card>
 
-              <!-- Action Card -->
               <Card>
                 <div class="flex items-start justify-between gap-4">
                   <div>
@@ -2127,7 +2067,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Avatars -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Avatars</span>
@@ -2185,7 +2124,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Icons -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Icons</span>
@@ -2233,7 +2171,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Separator -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Separator</span>
@@ -2265,7 +2202,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Table -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Table</span>
@@ -2323,7 +2259,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- AvatarGroup -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Avatar Group</span>
@@ -2366,7 +2301,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Loading Section -->
     <section id="loading" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -2381,7 +2315,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="grid gap-6 lg:grid-cols-2">
-        <!-- Skeleton Variants -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Skeleton Types</span>
@@ -2399,7 +2332,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Card Loading -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Card Skeleton</span>
@@ -2423,7 +2355,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- Progress Determinate -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Progress Bar</span>
@@ -2446,7 +2377,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
         </div>
 
         <div class="grid gap-6 lg:grid-cols-2">
-          <!-- Color Variants -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Color Variants</span>
@@ -2461,7 +2391,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Sizes -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Size Variants</span>
@@ -2490,7 +2419,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Toggles Section -->
     <section id="toggles" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -2505,7 +2433,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- Accordion Default -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Accordion - Default</span>
@@ -2535,7 +2462,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
         </div>
 
         <div class="grid gap-6 lg:grid-cols-2">
-          <!-- Accordion Card Variant -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Card Variant</span>
@@ -2566,7 +2492,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </div>
           </div>
 
-          <!-- Accordion Exclusive -->
           <div class="component-showcase">
             <div class="showcase-header">
               <span class="showcase-label">Exclusive Mode</span>
@@ -2599,7 +2524,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
     </section>
 
-    <!-- Patterns Section -->
     <section id="patterns" class="scroll-mt-32 flex flex-col gap-10">
       <div class="flex items-start gap-5">
         <div class="flex items-center justify-center w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 shrink-0">
@@ -2615,7 +2539,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
       </div>
 
       <div class="space-y-6">
-        <!-- SearchInput -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Search Input</span>
@@ -2628,7 +2551,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- PasswordInput -->
         <div class="grid gap-6 lg:grid-cols-2">
           <div class="component-showcase">
             <div class="showcase-header">
@@ -2654,7 +2576,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- StatCard -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Stat Cards</span>
@@ -2694,7 +2615,6 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
           </div>
         </div>
 
-        <!-- EmptyState -->
         <div class="component-showcase">
           <div class="showcase-header">
             <span class="showcase-label">Empty State</span>

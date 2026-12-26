@@ -54,10 +54,8 @@ const defaultTab = tabs.find((t) => t.id === defaultValue);
   data-component-id={componentId}
   data-mobile-variant={mobileVariant}
 >
-  <!-- Mobile: Custom Dropdown -->
   <div class="lg:hidden mb-6" data-vtab-dropdown-container>
     <div class="relative">
-      <!-- Trigger Button -->
       <button
         type="button"
         aria-expanded="false"
@@ -105,9 +103,9 @@ const defaultTab = tabs.find((t) => t.id === defaultValue);
         </svg>
       </button>
 
-      <!-- Backdrop for dropdown - click to close -->
+      {/* Backdrop for dropdown - click to close */}
       <div class="hidden fixed inset-0 z-40" data-vtab-dropdown-backdrop aria-hidden="true"></div>
-      <!-- Dropdown Panel (for dropdown variant) -->
+      {/* Dropdown Panel (for dropdown variant) */}
       <div
         id={`vtab-dropdown-${componentId}`}
         role="listbox"
@@ -211,7 +209,7 @@ const defaultTab = tabs.find((t) => t.id === defaultValue);
       </div>
     </div>
 
-    <!-- Sheet Panel (for sheet variant) - hidden by default -->
+    {/* Sheet Panel (for sheet variant) - hidden by default */}
     <div
       class="hidden fixed inset-0 z-40 bg-background/60 backdrop-blur-sm animate-backdrop"
       data-vtab-sheet-backdrop
@@ -224,15 +222,12 @@ const defaultTab = tabs.find((t) => t.id === defaultValue);
       data-vtab-panel-sheet
       data-lenis-prevent
     >
-      <!-- Drag Handle -->
       <div class="sticky top-0 flex justify-center py-3 bg-background z-10">
         <div class="w-10 h-1 rounded-full bg-border"></div>
       </div>
-      <!-- Header -->
       <div class="px-4 pb-2">
         <h3 class="text-sm font-medium text-foreground-muted">Select Tab</h3>
       </div>
-      <!-- Options -->
       <div class="px-2 pb-4 flex flex-col gap-1">
         {tabs.map((tab: Tab) => {
           const isActive = tab.id === defaultValue;
@@ -334,14 +329,12 @@ const defaultTab = tabs.find((t) => t.id === defaultValue);
     </div>
   </div>
 
-  <!-- Mobile: Content Area -->
   <div class="lg:hidden vtabs-content-mobile">
     <slot />
   </div>
 
-  <!-- Desktop: Vertical Tabs Layout -->
+  {/* Desktop: Vertical Tabs Layout */}
   <div class="hidden lg:grid lg:grid-cols-12 lg:gap-8">
-    <!-- Tab List Sidebar -->
     <div
       class="lg:col-span-4 flex flex-col gap-1"
       role="tablist"
@@ -400,7 +393,6 @@ const defaultTab = tabs.find((t) => t.id === defaultValue);
       })}
     </div>
 
-    <!-- Desktop: Content Area -->
     <div class="lg:col-span-8 vtabs-content-desktop">
       <slot />
     </div>

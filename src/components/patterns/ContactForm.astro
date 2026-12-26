@@ -26,7 +26,7 @@ const { action, successMessage = t('contact.success', locale), class: className 
   data-generic-error={t('contact.genericError', locale)}
   data-error-message={t('contact.error', locale)}
 >
-  <!-- Name + Email side by side on sm+ -->
+  {/* Name + Email side by side on sm+ */}
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
     <Input label={t('contact.name', locale)} name="name" type="text" required autocomplete="name" />
     <Input
@@ -42,7 +42,7 @@ const { action, successMessage = t('contact.success', locale), class: className 
 
   <Textarea label={t('contact.message', locale)} name="message" required rows={5} />
 
-  <!-- Honeypot field for spam protection -->
+  {/* Honeypot field for spam protection */}
   <div class="hidden" aria-hidden="true">
     <input type="text" name="honeypot" tabindex="-1" autocomplete="off" />
   </div>

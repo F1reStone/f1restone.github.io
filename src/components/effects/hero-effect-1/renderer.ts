@@ -1,11 +1,18 @@
 /// <reference types="@webgpu/types" />
-import { setup, render as renderSource, type ShaderFrame, type ShaderState } from './source';
+import {
+  compile,
+  setup,
+  render as renderSource,
+  type ShaderFrame,
+  type ShaderState,
+} from './source';
 import type { HeroEffect1Options } from './types';
 
 /** Supplies the canvas, GPU device and millisecond clock normally provided by Figma. */
 export async function createHeroEffect1(
   host: HTMLElement,
   options: HeroEffect1Options,
+  quality: string,
   signal: AbortSignal,
   onFailure: () => void
 ) {
@@ -24,6 +31,8 @@ export async function createHeroEffect1(
     throw new Error('WebGPU canvas unavailable');
   }
   const format = navigator.gpu.getPreferredCanvasFormat();
+  const light = quality === 'light';
+  const pixels = light ? 800_000 : quality === 'balanced' ? 1_500_000 : 2_600_000;
   let disposed = false;
   let frame: ShaderFrame;
   const dispose = () => {
@@ -57,29 +66,30 @@ export async function createHeroEffect1(
     if (disposed) return;
     const { width, height } = host.getBoundingClientRect();
     if (!width || !height) return;
-    // Only drawing-buffer resolution is bounded; geometry and shader math stay intact.
+    // Limit the drawing buffer independently of the CSS size.
     const ratio = Math.min(
       window.devicePixelRatio || 1,
       2,
-      Math.sqrt(2_600_000 / (width * height)),
+      Math.sqrt(pixels / (width * height)),
       device.limits.maxTextureDimension2D / Math.max(width, height)
     );
-    canvas.width = Math.max(1, Math.round(width * ratio));
-    canvas.height = Math.max(1, Math.round(height * ratio));
+    const w = Math.max(1, Math.round(width * ratio));
+    const h = Math.max(1, Math.round(height * ratio));
+    if (canvas.width === w && canvas.height === h && frame.state.outputView) return;
+    canvas.width = w;
+    canvas.height = h;
     render();
   };
   try {
     context.configure({ device, format, alphaMode: 'premultiplied', colorSpace: 'srgb' });
-    host.append(canvas);
-    // setup synchronously populates the export's state before the first render.
-    frame = {
-      state: {} as ShaderState,
-      output: context.getCurrentTexture(),
-      time: 0,
-      params: options,
-    };
+    const state = {} as ShaderState;
+    // Setup only builds geometry and does not require a live canvas texture.
     device.pushErrorScope('validation');
-    setup(device, frame);
+    setup(device, { state }, light ? 64 : quality === 'balanced' ? 88 : 112);
+    await compile(device, state, format, light ? 1 : 4);
+    if (disposed) throw new Error('Effect disconnected');
+    frame = { state, output: context.getCurrentTexture(), time: 0, params: options };
+    host.append(canvas);
     resize();
     const error = await device.popErrorScope();
     if (error) throw new Error(error.message);

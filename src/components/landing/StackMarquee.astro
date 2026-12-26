@@ -78,6 +78,18 @@ if (!items) {
     }));
 }
 
+// Define each logo once, even when both tracks repeat the same items.
+const logos = new Map(
+  [...new Set(data.map((item) => item.logo))].map((name, index) => {
+    const raw = svgFiles[`/src/assets/stack/logo/${name}`] as string | undefined;
+    const viewBox = raw?.match(/viewBox="([^"]+)"/)?.[1];
+    const content = raw?.match(/<svg[^>]*>([\s\S]*)<\/svg>/)?.[1];
+    return [
+      name,
+      viewBox && content ? { id: `stack-logo-${index}`, viewBox, content } : null,
+    ] as const;
+  })
+);
 const opposite = (d: 'left' | 'right'): 'left' | 'right' => (d === 'left' ? 'right' : 'left');
 const rowCount = Math.max(1, rows);
 const MIN_DURATION = 12;
@@ -109,6 +121,13 @@ const rowConfigs = Array.from({ length: rowCount }, (_, r) => {
   style={`--row-gap: ${rowGap};`}
   aria-label="Tech stack"
 >
+  <svg aria-hidden="true" class="absolute size-0" viewBox="0 0 1 1">
+    <defs>
+      {[...logos.values()].map(
+        (logo) => logo && <symbol id={logo.id} viewBox={logo.viewBox} set:html={logo.content} />
+      )}
+    </defs>
+  </svg>
   {rowConfigs.map((row) => (
     <div
       class="stack-marquee-row"
@@ -119,12 +138,7 @@ const rowConfigs = Array.from({ length: rowCount }, (_, r) => {
         {[...row.items, ...row.items].map((item, idx) => {
           const hidden = idx >= row.uniqueCount || row.decorative;
 
-          // FireStone: 解析并注入深浅模式适配的 CSS
-          const rawSvg = svgFiles[`/src/assets/stack/logo/${item.logo}`] as string | undefined;
-          const cleanSvg = rawSvg
-            ?.replace(/\s(width|height)="[^"]*"/g, '')
-            .replace(/^<svg/, '<svg class="w-auto h-8 md:h-10 object-contain" fill="currentColor"');
-
+          const logo = logos.get(item.logo);
           return (
             <div class="stack-marquee-item">
               <a
@@ -136,12 +150,20 @@ const rowConfigs = Array.from({ length: rowCount }, (_, r) => {
                 tabindex={hidden ? -1 : undefined}
                 aria-label={item.name}
               >
-                <!-- FireStone: 调用全局 hover-glow-icon 实现交互 -->
-                <span
-                  class="hover-glow-icon block"
-                  style="color: var(--color-foreground);"
-                  set:html={cleanSvg || `<span class="text-lg font-bold">${item.name}</span>`}
-                />
+                <span class="hover-glow-icon block text-foreground">
+                  {logo ? (
+                    <svg
+                      class="w-auto h-8 md:h-10 object-contain"
+                      fill="currentColor"
+                      viewBox={logo.viewBox}
+                      aria-hidden="true"
+                    >
+                      <use href={'#' + logo.id} />
+                    </svg>
+                  ) : (
+                    <span class="text-lg font-bold">{item.name}</span>
+                  )}
+                </span>
               </a>
             </div>
           );
@@ -150,6 +172,16 @@ const rowConfigs = Array.from({ length: rowCount }, (_, r) => {
     </div>
   ))}
 </div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.toggleAttribute('data-decoration-visible', entry.isIntersecting);
+      if (entry.isIntersecting) window.dispatchEvent(new Event('firestone-effect-visible'));
+    }
+  });
+  document.querySelectorAll('.stack-marquee').forEach((el) => observer.observe(el));
+</script>
 
 <style>
   .stack-marquee {
@@ -184,7 +216,19 @@ const rowConfigs = Array.from({ length: rowCount }, (_, r) => {
     gap: var(--marquee-gap, 3rem);
     width: max-content;
     animation: stack-marquee-scroll var(--marquee-duration, 40s) linear infinite;
-    will-change: transform;
+    animation-play-state: paused;
+  }
+  .stack-marquee[data-decoration-visible] .stack-marquee-track {
+    animation-play-state: running;
+  }
+  :global(html[data-effect-decorations='light']) .stack-marquee-track {
+    animation-duration: calc(var(--marquee-duration) * 1.5);
+  }
+  :global(html[data-effect-decorations='off']) .stack-marquee-track {
+    animation: none;
+  }
+  :global(html[data-effect-decorations='off']) .stack-marquee-row {
+    overflow-x: auto;
   }
 
   .stack-marquee-row[data-direction='right'] .stack-marquee-track {

@@ -43,11 +43,13 @@ const { data } = project;
     }
     class="group relative overflow-hidden aspect-[4/3] sm:aspect-[16/10] lg:aspect-video bg-background-tertiary border-border/50 hover-glow-box block w-full h-full"
   >
-    <!-- 1. 物理层：背景大图 / 占位符 -->
     {data.image ? (
       <Picture
         src={data.image}
         alt={data.title}
+        widths={[400, 720, 1080, 1440, 1920]}
+        sizes="(max-width: 767px) calc(100vw - 48px), (max-width: 1244px) calc(50vw - 36px), calc(45vw - 36px)"
+        fallbackFormat="webp"
         formats={['avif', 'webp']}
         class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-fluid)] group-hover:scale-105"
         loading="lazy"
@@ -57,26 +59,18 @@ const { data } = project;
       <div class="absolute inset-0 w-full h-full bg-gradient-to-br from-brand-500/20 to-brand-500/5 transition-transform duration-700 ease-[var(--ease-fluid)] group-hover:scale-105" />
     )}
 
-    <!-- 2. 基础底色层：永远垫底提供可读性，移除 hover 隐藏指令，防止生硬交替 -->
     <div class="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent pointer-events-none" />
 
-    <!-- 3. 高级毛玻璃与强化渐变：拆分 Blur 和 Gradient，解决 WebKit 动画期间模糊失效天坑 -->
-    <!-- 纯毛玻璃层：永远保持 opacity:1，只过渡 blur 半径 -->
+    {/* Separate blur and gradient layers to preserve WebKit backdrop sampling. */}
     <div class="project-card-blur absolute -inset-4 pointer-events-none" />
-    <!-- 纯颜色渐变层：加入 translate-y-6，实现阴影从底部“向上蔓延生长”的绝美物理质感 -->
     <div class="project-card-gradient absolute -inset-4 opacity-0 translate-y-6 transition-all duration-500 ease-[var(--ease-fluid)] group-hover:opacity-100 group-focus-visible:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 pointer-events-none" />
 
-    <!-- 4. 交互层：右上角悬浮跳转图标 -->
     <span class="project-card-arrow absolute top-3 right-3 sm:top-4 sm:right-4 flex items-center justify-center w-8 h-8 rounded-full glass-panel hover-glow-box hover-solid-fill text-white shadow-lg z-20">
       <Icon name="chevron-right" size="sm" class="w-4 h-4" />
     </span>
 
-    <!-- 5. 内容层：精确控制的防裁切出入场布局 -->
     <div class="absolute inset-0 flex flex-col justify-end p-5 sm:p-7 z-10 pointer-events-none">
-      <!-- FireStone 修复：移除了多余的 gap-2.5 和生硬的 -translate-y-1，
-          让内容的上升完全由下方 Grid 高度展开自然推起，极其丝滑！ -->
       <div class="flex flex-col">
-        <!-- Logo 或 标题回退 -->
         <div class="origin-left">
           {data.logo ? (
             /* FireStone 修复：放大了 Logo 尺寸，使其更具气场 */
@@ -93,11 +87,9 @@ const { data } = project;
           )}
         </div>
 
-        <!-- 动态推挤内容区 (CSS Grid 1fr 魔法) -->
         <div class="project-desc-wrapper">
           <div class="overflow-hidden">
             <div class="project-desc-inner pt-3 flex flex-col gap-2.5">
-              <!-- Tags & Year -->
               <div class="flex items-center flex-wrap gap-x-2 gap-y-1 text-[9px] sm:text-xs tracking-[0.1em] font-mono text-foreground-subtle uppercase">
                 {data.tags && data.tags.length > 0 && (
                   <div class="flex flex-wrap items-center gap-1.5">
@@ -124,7 +116,6 @@ const { data } = project;
                 {data.year && <span class="font-semibold text-foreground-muted">{data.year}</span>}
               </div>
 
-              <!-- Description -->
               <p class="text-[13px] sm:text-sm text-foreground-secondary leading-relaxed line-clamp-2 sm:line-clamp-3">
                 {data.description}
               </p>
@@ -143,7 +134,7 @@ const { data } = project;
 
   /* 1. 纯毛玻璃层 (无 Opacity 动画，避免 WebKit/Blink 模糊失效 Bug) */
   .project-card-blur {
-    backdrop-filter: blur(0px);
+    backdrop-filter: none;
     transition:
       backdrop-filter 500ms var(--ease-fluid),
       -webkit-backdrop-filter 500ms var(--ease-fluid);
@@ -161,7 +152,7 @@ const { data } = project;
      where Chromium only accepts the unprefixed property. */
   @supports (-webkit-backdrop-filter: blur(0px)) {
     .project-card-blur {
-      -webkit-backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: none;
     }
 
     .group:hover .project-card-blur,

@@ -10,7 +10,9 @@ class FirestoneHeroEffect1 extends HTMLElement {
   private options: HeroEffect1Options = heroEffect1Defaults;
   private frame = 0;
   private previousTime = 0;
-  private visible = true;
+  private visible = false;
+  private quality = '';
+  private due = 0;
   private animated = true;
   private dynamic?: boolean;
   private failed = false;
@@ -34,11 +36,12 @@ class FirestoneHeroEffect1 extends HTMLElement {
     this.animated = this.options.morphSpeed > 0 || this.options.rotationSpeed > 0;
     this.intersectionObserver = new IntersectionObserver(([entry]) => {
       this.visible = entry.isIntersecting;
-      this.updateMotion();
+      this.toggleAttribute('data-in-view', this.visible);
+      this.updateMode();
     });
     this.intersectionObserver.observe(this);
     window.addEventListener('firestone-effects-change', this.updateMode, { signal });
-    document.addEventListener('visibilitychange', this.updateMotion, { signal });
+    document.addEventListener('visibilitychange', this.updateMode, { signal });
     this.reducedMotion.addEventListener('change', this.updateMode, { signal });
     this.portrait.addEventListener('change', this.updateFallback, { signal });
     this.updateMode();
@@ -52,7 +55,7 @@ class FirestoneHeroEffect1 extends HTMLElement {
     this.removeFallback();
     this.dynamic = undefined;
     this.failed = false;
-    this.visible = true;
+    this.visible = false;
   }
 
   private removeFallback() {
@@ -78,6 +81,20 @@ class FirestoneHeroEffect1 extends HTMLElement {
   };
 
   private updateMode = () => {
+    const data = document.documentElement.dataset;
+    if (
+      data.effectsPhase === 'checking' &&
+      data.effectHero !== 'dynamic' &&
+      !this.reducedMotion.matches
+    ) {
+      this.disposeScene();
+      return;
+    }
+    const quality = data.effectHeroQuality || 'full';
+    if (this.quality !== quality) {
+      this.disposeScene();
+      this.quality = quality;
+    }
     const dynamic =
       document.documentElement.dataset.effectHero === 'dynamic' && !this.reducedMotion.matches;
     if (this.dynamic !== dynamic) this.failed = false;
@@ -87,8 +104,7 @@ class FirestoneHeroEffect1 extends HTMLElement {
       this.showFallback();
       return;
     }
-    this.removeFallback();
-    if (!this.sceneAbort) void this.startScene();
+    if (!this.sceneAbort && this.visible && !document.hidden) void this.startScene();
     else this.updateMotion();
   };
 
@@ -101,9 +117,10 @@ class FirestoneHeroEffect1 extends HTMLElement {
       if (!navigator.gpu) throw new Error('WebGPU unavailable');
       const { createHeroEffect1 } = await import('./renderer');
       if (signal.aborted) return;
-      const scene = await createHeroEffect1(this, this.options, signal, () => {
+      const scene = await createHeroEffect1(this, this.options, this.quality, signal, () => {
         if (this.sceneAbort !== abort) return;
         this.failed = true;
+        window.dispatchEvent(new Event('firestone-gpu-failed'));
         this.disposeScene();
         this.showFallback();
       });
@@ -112,14 +129,24 @@ class FirestoneHeroEffect1 extends HTMLElement {
         return;
       }
       this.scene = scene;
-      this.scene.resize();
       this.dataset.renderer = 'webgpu';
+      this.updateMotion();
+      if (this.querySelector('.hero-effect-1__fallback > picture')) {
+        scene.canvas.addEventListener(
+          'animationend',
+          () => {
+            if (this.scene === scene) this.removeFallback();
+          },
+          { once: true, signal }
+        );
+      }
+      window.dispatchEvent(new Event('firestone-effect-visible'));
       this.resizeObserver = new ResizeObserver(() => this.scene?.resize());
       this.resizeObserver.observe(this);
-      this.updateMotion();
     } catch (error) {
       if (signal.aborted) return;
       this.failed = true;
+      window.dispatchEvent(new Event('firestone-gpu-failed'));
       this.disposeScene();
       this.showFallback();
       console.warn('Hero gradient is using the static fallback.', error);
@@ -140,6 +167,7 @@ class FirestoneHeroEffect1 extends HTMLElement {
     cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.previousTime = 0;
+    this.due = 0;
     this.dataset.running = 'false';
   }
 
@@ -161,9 +189,14 @@ class FirestoneHeroEffect1 extends HTMLElement {
   };
 
   private tick = (time: number) => {
-    const delta = this.previousTime ? Math.max(0, (time - this.previousTime) / 1000) : 0;
-    this.previousTime = time;
-    this.scene?.advance(delta);
+    const period =
+      this.quality === 'light' ? 1000 / 30 : this.quality === 'balanced' ? 1000 / 60 : 0;
+    if (time + 0.5 >= this.due) {
+      const delta = this.previousTime ? Math.max(0, (time - this.previousTime) / 1000) : 0;
+      this.previousTime = time;
+      this.due = period ? (this.due && time - this.due < period ? this.due : time) + period : 0;
+      this.scene?.advance(delta);
+    }
     this.frame = requestAnimationFrame(this.tick);
   };
 }

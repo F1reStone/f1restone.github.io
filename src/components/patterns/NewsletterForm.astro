@@ -76,7 +76,7 @@ const {
       {t(import.meta.env.DEV ? 'newsletter.notConfigured' : 'newsletter.unavailable', locale)}
     </p>
   )}
-  <!-- Reserve space so feedback does not move adjacent controls or footer links. -->
+  {/* Reserve space so feedback does not move adjacent controls or footer links. */}
   <p class="newsletter-message mt-3 min-h-5 text-sm" role="status"></p>
   {note && <p class="mt-2 text-xs text-foreground-muted">{note}</p>}
 </form>

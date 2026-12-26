@@ -151,8 +151,7 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
 
 {consentEnabled && (
   <>
-    <!-- FireStone: Bottom/Top Floating Liquid Glass Banner (Opacity-Free Parent Architecture) -->
-    <!-- 外层包装仅负责响应式定位，绝对不涉及透明度或动画 -->
+    {/* FireStone: Bottom/Top Floating Liquid Glass Banner (Opacity-Free Parent Architecture) */}
     <div
       class:list={[
         stacked
@@ -162,7 +161,7 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
         className,
       ]}
     >
-      <!-- 内层主体：承载 id 供 JS 获取，同时挂载毛玻璃与 CSS 动画。节点合一，解决模糊消失 bug -->
+      {/* Keep blur on the animated element to preserve backdrop sampling. */}
       <div
         id="consent-banner"
         class:list={[bannerPanelClass, 'consent-banner-anim']}
@@ -172,7 +171,6 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
         aria-label={bannerAriaLabel}
         data-position={position}
       >
-        <!-- 左侧文案区 -->
         <div class={bannerContentClass}>
           <p class={bannerHeadingClass} id="consent-banner-heading">
             {heading}
@@ -180,7 +178,6 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
           <p class={bannerDescriptionClass} set:html={bannerDescHtml} />
         </div>
 
-        <!-- 右侧动作按钮区 -->
         <div class={bannerActionsClass}>
           <Button variant="primary" size="sm" id="consent-accept-all">
             <Icon name="check-check" size="sm" />
@@ -198,7 +195,7 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
       </div>
     </div>
 
-    <!-- Settings Panel via Dialog -->
+    {/* Settings Panel via Dialog */}
     <Dialog id="consent-settings" title={settingsHeading} description={dialogDescHtml} size="md">
       <div class="consent-settings-body">
         {Object.entries(consentConfig.categories).map(([key, cat]) => (
@@ -226,7 +223,6 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
       </div>
     </Dialog>
 
-    <!-- Reopener Button -->
     {showReopener && (
       <button
         type="button"
@@ -253,7 +249,7 @@ const dialogDescHtml = injectPrivacyLink(dialogDescRaw);
       </button>
     )}
 
-    <!-- Config data for client script -->
+    {/* Config data for client script */}
     <script is:inline type="application/json" id="consent-config-data" set:html={configJson} />
     <script
       is:inline

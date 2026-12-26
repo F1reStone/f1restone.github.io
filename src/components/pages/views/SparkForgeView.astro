@@ -82,12 +82,10 @@ const localizedHeadings = headings.map((heading) =>
   />
 
   <main class="min-h-screen">
-    <!-- Hero section -->
     <header class="relative isolate overflow-hidden pt-[var(--space-page-top-sm)] pb-[var(--space-section-md)]">
       <div class="relative z-10 mx-auto max-w-8xl px-6">
         <div class="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
-          <!-- Text column -->
-          <!-- FireStone: [Explicitly set self-center to align text vertically with the media carousel, and removed the heavy bottom disclaimer] -->
+          {/* FireStone: [Explicitly set self-center to align text vertically with the media carousel, and removed the heavy bottom disclaimer] */}
           <div class="animate-hero-stagger min-w-0 self-center">
             {logo ? (
               <>
@@ -153,7 +151,6 @@ const localizedHeadings = headings.map((heading) =>
             )}
           </div>
 
-          <!-- Media column -->
           <div class="animate-hero-slide-up [animation-delay:300ms]">
             {slides.length > 0 ? (
               <ProjectCarousel slides={slides} label={`${title} screenshots`} />
@@ -170,7 +167,7 @@ const localizedHeadings = headings.map((heading) =>
       </div>
     </header>
 
-    <!-- MDX content + optional TOC sidebar -->
+    {/* MDX content + optional TOC sidebar */}
     <article class="pt-8 pb-[var(--space-section-md)]">
       <div
         class:list={[
@@ -194,7 +191,7 @@ const localizedHeadings = headings.map((heading) =>
             <Content components={mdxComponents} />
           </div>
 
-          <!-- FireStone: [Moved local back-button footer inside the content column, matching ProjectLayout.astro's inner-grid alignment] -->
+          {/* FireStone: [Moved local back-button footer inside the content column, matching ProjectLayout.astro's inner-grid alignment] */}
           <footer class="pt-[var(--space-section-header)]" data-reveal>
             <Button href="/projects" variant="secondary" size="sm">
               <Icon name="chevron-left" size="sm" />
@@ -216,7 +213,6 @@ const localizedHeadings = headings.map((heading) =>
       </div>
     </article>
 
-    <!-- Back link and footnotes -->
     <div class="mx-auto max-w-8xl px-6">
       <div class="pt-[var(--space-stack-lg)] border-t border-foreground-subtle/25 text-[11px] leading-relaxed text-foreground-subtle space-y-3">
         <p>

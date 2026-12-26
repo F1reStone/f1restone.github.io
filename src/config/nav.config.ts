@@ -99,7 +99,7 @@ export const footerNavItems: NavItem[] = [
 
 export const legalLinks: LegalLink[] = [
   { label: 'Cookie 首选项', action: 'openConsentSettings', labelKey: 'footer.cookiePreferences' },
-  { label: '动态效果', action: 'openDynamicEffects', labelKey: 'effects.trigger' },
+  { label: '视觉效果', action: 'openDynamicEffects', labelKey: 'effects.trigger' },
   {
     label: '隐私政策',
     href: '/legal/privacy-policy/',

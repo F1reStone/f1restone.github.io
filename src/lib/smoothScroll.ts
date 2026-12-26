@@ -23,7 +23,7 @@ function isLenisAllowed(): boolean {
  * gate in BaseLayout allows it.
  *
  * Lenis smooths wheel/trackpad input. On touch devices it adds non-passive
- * touch listeners and a continuous rAF loop without smoothing native touch
+ * touch listeners without smoothing native touch
  * scrolling, so those devices keep native scrolling and skip the library
  * entirely unless the user explicitly enables it in the motion settings.
  */
@@ -33,6 +33,7 @@ export function initSmoothScroll(): void {
   let lenis: Lenis | null = null;
   let lockCount = 0;
   let generation = 0;
+  let enabled = isLenisAllowed();
 
   const disableLenis = (): void => {
     generation += 1;
@@ -165,7 +166,9 @@ export function initSmoothScroll(): void {
 
   window.addEventListener('firestone-effects-change', (event) => {
     const detail = (event as CustomEvent<{ smoothScroll?: SmoothScrollSetting }>).detail;
-    if (detail?.smoothScroll === 'on') {
+    if (!detail?.smoothScroll || enabled === (detail.smoothScroll === 'on')) return;
+    enabled = detail.smoothScroll === 'on';
+    if (enabled) {
       void enableLenis();
     } else if (detail?.smoothScroll === 'off') {
       disableLenis();

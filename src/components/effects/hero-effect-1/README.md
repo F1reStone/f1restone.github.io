@@ -12,7 +12,7 @@ Figma-specific module. `@webgpu/types` is a development-only type dependency.
 
 - `moving-gradient.wgsl` contains the original WGSL without algorithm changes.
 - `source.ts` retains the original setup/render code, with TypeScript host types,
-  an external WGSL import, and an explicit null-view guard. Geometry remains six
+  an external WGSL import, and an explicit null-view guard. At full quality, geometry remains six
   112×112 cube-sphere faces, with 4× MSAA and the original depth/backdrop passes.
 - Noise, displacement, torsion, orientation, gradient methods, materials, OKLab
   interpolation and zoom mapping are retained. There is no extra bloom, vignette,
@@ -95,6 +95,8 @@ Unsupported WebGPU and disabled JavaScript display the fallback; a custom
 gradient uses CSS with the specified stops. Custom geometry/animation values
 require WebGPU.
 
-The drawing buffer is capped at DPR 2 and 2.6 million pixels. Only raster
-resolution is bounded; the original shader and mesh are unchanged. The previous
-scroll-progress distortion was removed because it changes the exported effect.
+All tiers cap DPR at 2 and use the original shader. Full uses up to 2.6 million
+pixels, 112 subdivisions, 4× MSAA and native refresh. Balanced uses 1.5 million
+pixels, 88 subdivisions, 4× MSAA and up to 60 fps. Light uses 800,000 pixels,
+64 subdivisions, one sample and up to 30 fps. Time advances by elapsed seconds
+across skipped frames. Offscreen pauses do not advance the effect.

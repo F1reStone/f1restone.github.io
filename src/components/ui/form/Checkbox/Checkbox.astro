@@ -23,7 +23,6 @@ const checkboxId = id || generateId('checkbox');
       disabled && 'cursor-not-allowed opacity-50'
     )}
   >
-    <!-- Custom checkbox visual -->
     <div class="relative flex items-center justify-center mt-0.5">
       <input
         type="checkbox"
@@ -34,7 +33,6 @@ const checkboxId = id || generateId('checkbox');
         disabled={disabled}
         {...attrs}
       />
-      <!-- Checkbox box -->
       <div
         class={cn(
           'h-[18px] w-[18px] shrink-0 rounded-[5px]',
@@ -48,7 +46,6 @@ const checkboxId = id || generateId('checkbox');
           error && 'border-destructive peer-focus-visible:ring-destructive'
         )}
       />
-      <!-- Checkmark icon -->
       <svg
         class={cn(
           'absolute h-3 w-3 text-background',
@@ -67,7 +64,6 @@ const checkboxId = id || generateId('checkbox');
       </svg>
     </div>
 
-    <!-- Label and description -->
     {(label || description) && (
       <div class="grid gap-0.5 leading-tight">
         {label && <span class="text-sm font-medium text-foreground">{label}</span>}

@@ -45,7 +45,7 @@ const reserveWord = words.reduce((widest, word) =>
     {reserveWord}|
   </span>
   <span class="typing-live">
-    <span class="typing-text"></span>
+    <span class="typing-text">{words[0]}</span>
     <span class="typing-cursor" aria-hidden="true">
       |
     </span>
@@ -106,9 +106,14 @@ const reserveWord = words.reduce((widest, word) =>
     const textEl = root.querySelector('.typing-text');
     if (!textEl) return;
 
+    let timer;
+    let visible = false;
+    const schedule = (delay) => {
+      timer = setTimeout(tick, delay);
+    };
     let wordIndex = 0;
-    let charIndex = 0; // start empty — cursor only, then type the first word
-    let isDeleting = false;
+    let charIndex = words[0].length;
+    let isDeleting = true;
 
     function tick() {
       const current = words[wordIndex];
@@ -120,25 +125,43 @@ const reserveWord = words.reduce((widest, word) =>
         if (charIndex === 0) {
           isDeleting = false;
           wordIndex = (wordIndex + 1) % words.length;
-          setTimeout(tick, pauseAfterDelete);
+          schedule(pauseAfterDelete);
           return;
         }
-        setTimeout(tick, deleteSpeed);
+        schedule(deleteSpeed);
       } else {
         charIndex++;
         textEl.textContent = current.slice(0, charIndex);
 
         if (charIndex === current.length) {
           isDeleting = true;
-          setTimeout(tick, pauseAfterType);
+          schedule(pauseAfterType);
           return;
         }
-        setTimeout(tick, typeSpeed);
+        schedule(typeSpeed);
       }
     }
 
-    // Show the blinking cursor briefly, then begin typing the first word
-    setTimeout(tick, pauseAfterDelete);
+    function sync() {
+      clearTimeout(timer);
+      const mode = document.documentElement.dataset.effectDecorations;
+      const enabled = visible && !document.hidden && mode !== 'off';
+      root.querySelector('.typing-cursor').style.animationPlayState = enabled
+        ? 'running'
+        : 'paused';
+      if (mode === 'off') {
+        wordIndex = 0;
+        charIndex = words[0].length;
+        textEl.textContent = words[0];
+        isDeleting = true;
+      } else if (enabled) schedule(pauseAfterType);
+    }
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(root);
+    window.addEventListener('firestone-effects-change', sync);
+    document.addEventListener('visibilitychange', sync);
   }
 
   startTyping();

@@ -844,34 +844,13 @@ const buttonId = `${menuId}-button`;
 </script>
 
 <script>
-  // Header scroll state and the optional legacy progress bar share one rAF.
-  // All layout reads are taken before any DOM writes. `docMaxScrollY` is
-  // cached; the first read is deferred to a rAF so it runs AFTER first
-  // paint instead of forcing a synchronous layout before it. ResizeObserver
-  // handles subsequent changes (font swap, image loads, reveal animations)
-  // without re-introducing a critical-path reflow.
+  import { scrollProgress } from '@/lib/scrollMetrics';
   const SCROLL_THRESHOLD = 60;
-
-  let docMaxScrollY = 0;
-  let docMetricsInited = false;
-  function updateDocMaxScrollY() {
-    docMaxScrollY = document.documentElement.scrollHeight - window.innerHeight;
-  }
-  function initDocMetrics() {
-    if (docMetricsInited) return;
-    docMetricsInited = true;
-    window.addEventListener('resize', updateDocMaxScrollY, { passive: true });
-    if (typeof ResizeObserver !== 'undefined') {
-      new ResizeObserver(updateDocMaxScrollY).observe(document.documentElement);
-    }
-  }
-
   function initScrollDriven() {
     const scrollHeaders = document.querySelectorAll<HTMLElement>(
       'header[data-header-position="fixed"], header[data-header-position="sticky"]'
     );
     const progressBar = document.getElementById('scroll-progress-bar');
-    if (progressBar) initDocMetrics();
 
     scrollHeaders.forEach((header) => {
       if (header.dataset.scrollInit) return;
@@ -886,6 +865,7 @@ const buttonId = `${menuId}-button`;
         requestAnimationFrame(() => {
           // ── READS (gather everything before touching the DOM) ──
           const currentScrollY = window.scrollY;
+          const progress = progressBar ? scrollProgress(currentScrollY) : 0;
           // Only touch the DOM when the state actually changes. Re-setting
           // data-scrolled every frame invalidated the header subtree's style
           // (75 elements in a DevTools trace) throughout every scroll.
@@ -898,24 +878,13 @@ const buttonId = `${menuId}-button`;
             header.removeAttribute('data-scrolled');
           }
 
-          // Drive the scroll-progress bar in the same frame, using the
-          // already-read currentScrollY and the cached docMaxScrollY.
-          if (progressBar) {
-            const pct = docMaxScrollY > 0 ? (currentScrollY / docMaxScrollY) * 100 : 0;
-            progressBar.style.width = `${pct}%`;
-          }
-
+          if (progressBar) progressBar.style.width = `${progress * 100}%`;
           ticking = false;
         });
       }
 
       window.addEventListener('scroll', onScroll, { passive: true });
-      // Defer the first read+write to the next frame so layout reads
-      // happen AFTER the browser has committed initial paint.
-      requestAnimationFrame(() => {
-        updateDocMaxScrollY();
-        onScroll();
-      });
+      if (window.scrollY > 0) onScroll();
     });
 
     // Edge case: a progress bar exists without a header scroll-watcher.
@@ -924,7 +893,7 @@ const buttonId = `${menuId}-button`;
       progressBar.dataset.progressInit = 'true';
       let pTicking = false;
       const updateProgress = () => {
-        const pct = docMaxScrollY > 0 ? (window.scrollY / docMaxScrollY) * 100 : 0;
+        const pct = scrollProgress(window.scrollY) * 100;
         progressBar.style.width = `${pct}%`;
         pTicking = false;
       };
@@ -939,7 +908,6 @@ const buttonId = `${menuId}-button`;
         { passive: true }
       );
       requestAnimationFrame(() => {
-        updateDocMaxScrollY();
         updateProgress();
       });
     }
@@ -1107,25 +1075,34 @@ const buttonId = `${menuId}-button`;
     }
   }
 
-  /* Touch devices rarely have the GPU headroom for five simultaneous
-     backdrop-filter passes under a scrolling header. Keep the two bands that
-     carry the progressive-glass shape and drop the intermediate passes. */
-  @media (hover: none), (pointer: coarse) {
-    .hdr-progressive-blur-layer--2,
-    .hdr-progressive-blur-layer--3,
-    .hdr-progressive-blur-layer--5 {
-      display: none;
-    }
-
-    .hdr-progressive-blur-layer--1 {
-      --hdr-blur: 6px;
-      --hdr-blur-mask: linear-gradient(to bottom, transparent 40%, black 60% 80%, transparent 100%);
-    }
-
-    .hdr-progressive-blur-layer--4 {
-      --hdr-blur: 16px;
-      --hdr-blur-mask: linear-gradient(to bottom, black 0% 24%, transparent 58%);
-    }
+  /* Low quality uses only a tint. Never leave a partial blur stack on touch screens. */
+  html:not([data-effect-header-blur='high']) .hdr-progressive-blur-layer {
+    display: none;
+    backdrop-filter: none;
+  }
+  html:not([data-effect-header-blur='high']) .hdr-progressive-blur::after {
+    /* Extend the tint below the controls so the fade doesn't end at the bar edge. */
+    bottom: -55%;
+    background: color-mix(in oklab, var(--color-background) 86%, transparent);
+    mask-image: linear-gradient(
+      to bottom,
+      black 30%,
+      rgb(0 0 0 / 99%) 39%,
+      rgb(0 0 0 / 97%) 45%,
+      rgb(0 0 0 / 93%) 51%,
+      rgb(0 0 0 / 88%) 56%,
+      rgb(0 0 0 / 81%) 59%,
+      rgb(0 0 0 / 74%) 62%,
+      rgb(0 0 0 / 66%) 65%,
+      rgb(0 0 0 / 58%) 68%,
+      rgb(0 0 0 / 49%) 70%,
+      rgb(0 0 0 / 41%) 73%,
+      rgb(0 0 0 / 32%) 76%,
+      rgb(0 0 0 / 23%) 81%,
+      rgb(0 0 0 / 15%) 86%,
+      rgb(0 0 0 / 7%) 92%,
+      transparent 100%
+    );
   }
 
   .mobile-menu-panel {

@@ -30,6 +30,14 @@
   }
 }
 
+/* Anchor the stack while the delayed consent panel moves the notice above it. */
+@media (height > 40rem) {
+  [data-banner-stack]:has([data-locale-fallback]) {
+    top: 0;
+    justify-content: flex-end;
+  }
+}
+
 @media (max-height: 40rem) {
   [data-banner-stack] {
     max-height: 100svh;
