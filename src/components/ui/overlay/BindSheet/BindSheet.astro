@@ -1,0 +1,318 @@
+---
+import type { ComponentProps } from 'astro/types';
+import ModalFrame from '../ModalFrame.astro';
+import ProgressiveBlur from '@/components/effects/ProgressiveBlur.astro';
+import { getLocaleFromPath, t } from '@/i18n';
+import Button from '../../form/Button/Button.astro';
+import Icon from '../../primitives/Icon/Icon.astro';
+
+type Props = ComponentProps<typeof ModalFrame> & {
+  confirm?: { id: string; label: string };
+  /** Let the component gallery demonstrate dragging on wide displays too. */
+  preview?: boolean;
+};
+const { confirm, preview, ...props } = Astro.props;
+const { title, id, description } = props;
+const locale = getLocaleFromPath(Astro.originPathname);
+---
+
+<div class="contents" data-bind-sheet data-preview={preview || undefined}>
+  <ModalFrame {...props}>
+    <div data-dialog-bar>
+      <ProgressiveBlur />
+      <Button variant="outline" icon data-dialog-close aria-label={t('common.closeDialog', locale)}>
+        <Icon name="x" class="size-5" />
+      </Button>
+      {title && (
+        <h2 id={`${id}-title`} class="text-xl font-bold tracking-tight text-foreground">
+          {title}
+        </h2>
+      )}
+      {confirm && (
+        <Button
+          variant="outline"
+          icon
+          data-dialog-confirm
+          id={confirm.id}
+          aria-label={confirm.label}
+          class="ml-auto"
+        >
+          <Icon name="check" class="size-5" />
+        </Button>
+      )}
+    </div>
+    <div data-dialog-scroll tabindex="0">
+      {description && (
+        <p
+          id={`${id}-description`}
+          class="mb-2 text-xs leading-relaxed text-foreground-muted"
+          set:html={description}
+        />
+      )}
+      <slot />
+    </div>
+    {Astro.slots.has('footer') && (
+      <div data-dialog-footer>
+        <slot name="footer" />
+      </div>
+    )}
+  </ModalFrame>
+</div>
+<style is:global>
+  [data-bind-sheet] [data-dialog-panel] {
+    --bar: 4.5rem;
+  }
+  html[data-effect-header-blur='high'] [data-bind-sheet] [data-dialog-backdrop] {
+    backdrop-filter: blur(12px);
+  }
+  [data-dialog-bar] {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--bar);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    padding-inline: 1.5rem 1rem;
+  }
+  [data-dialog-bar] button {
+    flex-shrink: 0;
+  }
+  [data-dialog-scroll] {
+    isolation: isolate;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--bar) 1.5rem 1.5rem;
+    scroll-padding-block: var(--bar) 1.5rem;
+    min-height: 0;
+  }
+  [data-dialog-scroll]:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: -3px;
+  }
+
+  [data-dialog-bar] h2 {
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    text-box: trim-both cap alphabetic;
+  }
+
+  /* Keep the footer transparent to swipes outside the actual controls. */
+  [data-dialog-footer] {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    pointer-events: none;
+    padding-top: 1.25rem;
+    background: linear-gradient(transparent, var(--color-background) 55%);
+  }
+  [data-dialog-footer] :is(button, a, input) {
+    pointer-events: auto;
+  }
+  [data-dialog-panel]:has([data-dialog-footer]) [data-dialog-scroll] {
+    padding-bottom: 6rem;
+    scroll-padding-bottom: 6rem;
+  }
+
+  html[data-effect-header-blur='low'] [data-bind-sheet] [data-dialog-backdrop] {
+    backdrop-filter: none;
+    background: rgb(0 0 0 / 42%);
+  }
+
+  [data-bind-sheet] [data-dialog-confirm] {
+    display: none;
+  }
+  [data-bind-sheet][data-sheet-active] {
+    & .dialog-position {
+      align-items: flex-end;
+      padding: 0;
+    }
+    & [data-dialog-panel] {
+      --bar: 4rem;
+      --regular: calc(100dvh - env(safe-area-inset-top) - 8px);
+      max-height: var(--regular);
+      height: 60dvh;
+      border-radius: 2rem 2rem 0 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    & [data-dialog-panel]:not(.opacity-100) {
+      transform: translateY(100%);
+    }
+    & [data-dialog-panel][data-regular] {
+      height: var(--regular);
+    }
+    & [data-dialog-panel][data-dragging] {
+      transition: none;
+    }
+    & [data-dialog-confirm] {
+      display: inline-flex;
+    }
+    & [data-dialog-bar] {
+      flex-direction: row;
+      justify-content: flex-start;
+      padding: 8px 1rem 0;
+      gap: 8px;
+      touch-action: none;
+      cursor: grab;
+      user-select: none;
+    }
+    @supports (-webkit-user-select: none) {
+      & [data-dialog-bar] {
+        -webkit-user-select: none;
+      }
+    }
+    & [data-dragging] [data-dialog-bar] {
+      cursor: grabbing;
+    }
+    & [data-dialog-bar]::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      translate: -50% 0;
+      width: 3rem;
+      height: 4px;
+      border-radius: 1rem;
+      background: var(--color-foreground);
+      opacity: 0.24;
+    }
+    & [data-dialog-scroll] {
+      flex: 1;
+      padding-inline: 1rem;
+    }
+    & [data-dialog-footer] {
+      bottom: env(safe-area-inset-bottom);
+      padding-top: 2rem;
+    }
+    & [data-dialog-panel]:has([data-dialog-footer]) [data-dialog-scroll] {
+      padding-bottom: 5.5rem;
+      scroll-padding-bottom: 5.5rem;
+    }
+  }
+  [data-bind-sheet][data-sheet-active]:not([data-preview]) [data-dialog-panel] {
+    max-width: none;
+  }
+</style>
+<script>
+  const portrait = matchMedia('(orientation:portrait) and (max-width:600px)');
+  document.querySelectorAll<HTMLElement>('[data-bind-sheet]').forEach((sheet) => {
+    const dialog = sheet.querySelector<HTMLElement & { close?: () => void }>('[data-dialog]')!;
+    const panel = dialog.querySelector<HTMLElement>('[data-dialog-panel]')!;
+    const bar = dialog.querySelector<HTMLElement>('[data-dialog-bar]')!;
+    const body = dialog.querySelector<HTMLElement>('[data-dialog-scroll]')!;
+    const active = () => sheet.hasAttribute('data-sheet-active');
+    const regular = () => panel.hasAttribute('data-regular');
+    let drag: { id: number; y: number; height: number; max: number; medium: number } | undefined;
+
+    function release() {
+      const id = drag?.id;
+      drag = undefined;
+      if (id !== undefined && bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
+      panel.removeAttribute('data-dragging');
+      panel.style.removeProperty('height');
+    }
+    function reset() {
+      release();
+      sheet.toggleAttribute(
+        'data-sheet-active',
+        portrait.matches || sheet.hasAttribute('data-preview')
+      );
+      panel.removeAttribute('data-regular');
+      body.scrollTop = 0;
+    }
+    portrait.addEventListener('change', reset);
+    dialog.addEventListener('dialog:open', reset);
+    dialog.addEventListener('dialog:close', release);
+    function snap(expand: boolean) {
+      if (!expand) body.scrollTop = 0;
+      panel.toggleAttribute('data-regular', expand);
+    }
+    // Pointer capture keeps the grip attached to a mouse, pen or finger outside the panel.
+    bar.addEventListener('pointerdown', (e) => {
+      if (!active() || !e.isPrimary || e.button !== 0 || (e.target as Element).closest('button,a'))
+        return;
+      const height = panel.getBoundingClientRect().height;
+      drag = {
+        id: e.pointerId,
+        y: e.clientY,
+        height,
+        max: parseFloat(getComputedStyle(panel).maxHeight),
+        medium: panel.parentElement!.clientHeight * 0.6,
+      };
+      bar.setPointerCapture(e.pointerId);
+      panel.setAttribute('data-dragging', '');
+      panel.style.height = height + 'px';
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const height = Math.max(0, Math.min(drag.max, drag.height + drag.y - e.clientY));
+      panel.style.height = height + 'px';
+    });
+    bar.addEventListener('pointerup', (e) => {
+      if (!drag || drag.id !== e.pointerId) return;
+      const { height, y, medium, max } = drag;
+      const target = height + y - e.clientY;
+      release();
+      if (target < medium / 2) dialog.close?.();
+      else snap(target >= (medium + max) / 2);
+    });
+    bar.addEventListener('lostpointercapture', (e) => {
+      if (drag?.id === e.pointerId) release();
+    });
+    bar.addEventListener('pointercancel', release);
+
+    // Consume the first swipe at the top. All other movement stays native.
+    let startY = 0,
+      startX = 0,
+      atTop = false,
+      consumed = false;
+    body.addEventListener(
+      'touchstart',
+      (e) => {
+        startY = e.touches[0].clientY;
+        startX = e.touches[0].clientX;
+        atTop = body.scrollTop <= 0;
+        consumed = false;
+      },
+      { passive: true }
+    );
+    body.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!active() || e.touches.length !== 1 || !atTop) return;
+        const dy = e.touches[0].clientY - startY;
+        if (
+          !consumed &&
+          (Math.abs(dy) < Math.abs(e.touches[0].clientX - startX) || (dy < 0 && regular()))
+        )
+          return;
+        if (e.cancelable) e.preventDefault();
+        if (consumed || Math.abs(dy) < 24) return;
+        consumed = true;
+        if (dy > 0 && !regular()) dialog.close?.();
+        else snap(dy < 0);
+      },
+      { passive: false }
+    );
+    panel.addEventListener(
+      'wheel',
+      (e) => {
+        if (!active() || e.ctrlKey || e.deltaY <= 0 || regular()) return;
+        e.preventDefault();
+        snap(true);
+      },
+      { passive: false }
+    );
+    body.addEventListener(
+      'scroll',
+      () => {
+        if (bar.hasAttribute('data-scrolled') !== body.scrollTop > 0)
+          bar.toggleAttribute('data-scrolled', body.scrollTop > 0);
+        if (active() && !regular() && !drag && body.scrollTop > 0) snap(true);
+      },
+      { passive: true }
+    );
+  });
+</script>

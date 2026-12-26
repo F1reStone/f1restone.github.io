@@ -18,9 +18,8 @@ function isLenisAllowed(): boolean {
 }
 
 /**
- * Set up the page-scroll API used by dialogs, search, the mobile menu, and
- * back-to-top. Lenis itself is loaded lazily and only when the performance
- * gate in BaseLayout allows it.
+ * Set up the page-scroll API used by dialogs, search, and the mobile menu.
+ * Load Lenis lazily when the performance gate in BaseLayout allows it.
  *
  * Lenis smooths wheel/trackpad input. On touch devices it adds non-passive
  * touch listeners without smoothing native touch

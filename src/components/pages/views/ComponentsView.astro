@@ -26,6 +26,7 @@ import Alert from '@/components/ui/feedback/Alert/Alert.astro';
 import { ToastDemo } from '@/components/ui/feedback/Toast';
 import Tooltip from '@/components/ui/feedback/Tooltip/Tooltip.astro';
 // Overlay Components
+import BindSheet from '@/components/ui/overlay/BindSheet/BindSheet.astro';
 import Dialog from '@/components/ui/overlay/Dialog/Dialog.astro';
 import Dropdown from '@/components/ui/overlay/Dropdown/Dropdown.astro';
 import Tabs from '@/components/ui/overlay/Tabs/Tabs.astro';
@@ -1493,6 +1494,27 @@ import StackMarquee from '@/components/landing/StackMarquee.astro';
             </Dialog>
           </div>
         </div>
+
+        <div class="component-showcase">
+          <div class="showcase-header">
+            <span class="showcase-label">BindSheet</span>
+            <span class="showcase-hint">Draggable bottom sheet</span>
+          </div>
+          <div class="showcase-content">
+            <Button onclick="openDialog('demo-bind-sheet')">
+              <Icon name="arrow-up-right" size="sm" />
+              Open BindSheet
+            </Button>
+          </div>
+        </div>
+        <BindSheet id="demo-bind-sheet" title="BindSheet" preview
+          description="Drag the handle to resize the sheet. Pull it down to dismiss.">
+          <div class="divide-border divide-y">
+            {['Medium opens at 60% of the viewport.', 'Regular leaves a small gap at the top.', 'Scroll inside the expanded sheet to read more.', 'Drag down to return to Medium.', 'Press Escape or use the close button to dismiss.'].map((line) => (
+              <p class="py-4 text-sm text-foreground">{line}</p>
+            ))}
+          </div>
+        </BindSheet>
 
         <div class="component-showcase">
           <div class="showcase-header">

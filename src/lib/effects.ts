@@ -1,5 +1,4 @@
 import {
-  choices,
   defaults,
   frameStats,
   keys,
@@ -13,7 +12,7 @@ import {
 } from './effectPolicy';
 
 const storageKey = 'firestone-effect-settings';
-const sessionKey = 'firestone-effects-v2';
+const profileKey = 'firestone-effects-v3';
 declare global {
   interface Window {
     __firestoneEffects?: ReturnType<typeof createController>;
@@ -51,13 +50,8 @@ function createController() {
   let gpu = !!navigator.gpu;
   let phase: 'checking' | 'activating' | 'ready' = 'checking';
   let generation = 0;
-  let interval = 1000 / 60;
-  let sampling = false;
-  let cooldown = 0;
-  let failures = 0;
-  let stable = 0;
-  let lastChange = 0;
-  let monitorTimer = 0;
+  let calibrated = false;
+  let timer = 0;
 
   function publish(next: State) {
     actual = next;
@@ -83,91 +77,54 @@ function createController() {
     );
   }
   const resolve = () => resolveEffects(automatic, prefs, motion.matches, gpu, blur);
-  const remember = () => {
+  const detected = () => resolveEffects(automatic, preferences(), motion.matches, gpu, blur);
+
+  function rememberProfile() {
+    calibrated = true;
     try {
-      sessionStorage.setItem(sessionKey, JSON.stringify({ signature, automatic, interval }));
+      localStorage.setItem(profileKey, JSON.stringify({ signature, automatic }));
     } catch {
-      /* Storage is optional. */
+      /* The in-memory profile still works without storage. */
     }
-  };
+  }
 
-  // Cancel stale samples when settings change or the document goes into the background.
-  function sample(duration: number, done: (times: number[]) => void) {
+  // Ignore isolated startup hitches. Only repeated slow windows lower a preset.
+  function calibrate() {
     const token = generation;
-    const times: number[] = [];
-    let start = 0,
-      previous = 0;
-    sampling = true;
-    const frame = (now: number) => {
-      if (token !== generation) return;
-      if (document.hidden) {
-        sampling = false;
-        return;
-      }
-      if (previous) times.push(now - previous);
-      else start = now;
-      previous = now;
-      if (now - start < duration) requestAnimationFrame(frame);
-      else {
-        sampling = false;
-        done(times);
-      }
+    const valid = () => token === generation && !document.hidden;
+    const windows: number[][] = [];
+    let times: number[] = [];
+    let previous = 0;
+    const finish = (persist: boolean) => {
+      if (!valid() || phase !== 'checking') return;
+      clearTimeout(timer);
+      if (windows.filter((w) => frameStats(w).slow).length >= 2)
+        automatic = defaults(tier === 'high' ? 'standard' : 'constrained');
+      if (persist) rememberProfile();
+      else calibrated = true;
+      activate();
     };
-    requestAnimationFrame(frame);
-  }
-
-  function visibleEffects(): Effect[] {
-    const list: Effect[] = [];
-    if (root.querySelector('footer[data-aurora-in-view]')) {
-      if (actual.footerGradient === 'dynamic') list.push('footerGradientQuality');
-      list.push('footerGradient');
-    }
-    if (root.querySelector('header[data-scrolled]')) list.push('headerBlur');
-    if (root.querySelector('[data-hero-effect-1][data-in-view]')) list.push('heroGradient');
-    if (root.querySelector('[data-decoration-visible]')) list.push('decorations');
-    if (root.querySelector('[data-about-active]')) list.push('scrollMotion');
-    if (scrollY > 0) list.push('smoothScroll');
-    return list;
-  }
-
-  function adjust(recover: boolean) {
-    const baseline = defaults(tier);
-    for (const key of visibleEffects()) {
-      if (prefs[key] !== 'auto' || automatic[key] !== actual[key]) continue;
-      const levels: readonly string[] = choices[key];
-      const i = levels.indexOf(automatic[key]);
-      if (recover ? i <= levels.indexOf(baseline[key]) : i >= levels.length - 1) continue;
-      Object.assign(automatic, { [key]: levels[i + (recover ? -1 : 1)] });
-      lastChange = performance.now();
-      remember();
-      publish(resolve());
-      break;
-    }
-  }
-
-  // Only schedule short bursts on interaction or when an expensive surface becomes visible.
-  function monitor() {
-    if (
-      phase !== 'ready' ||
-      motion.matches ||
-      sampling ||
-      document.hidden ||
-      performance.now() < cooldown
-    )
-      return;
-    sample(500, (times) => {
-      const slow = frameStats(times, interval).slow;
-      failures = slow ? failures + 1 : 0;
-      stable = slow ? 0 : stable + 1;
-      if (failures >= 2 || (stable >= 4 && performance.now() - lastChange > 30000)) {
-        adjust(!slow);
-        failures = stable = 0;
-        cooldown = performance.now() + 5000;
-      } else {
-        cooldown = performance.now() + (slow ? 150 : 1500);
-        if (slow) monitorTimer = window.setTimeout(monitor, 200);
+    const frame = (now: number) => {
+      if (!valid() || phase !== 'checking') return;
+      if (previous) times.push(now - previous);
+      previous = now;
+      if (times.length === 10) {
+        windows.push(times);
+        times = [];
+        if (windows.length === 3) {
+          finish(true);
+          return;
+        }
       }
-    });
+      requestAnimationFrame(frame);
+    };
+    const begin = () => {
+      if (!valid() || phase !== 'checking') return;
+      requestAnimationFrame(() => requestAnimationFrame(frame));
+    };
+    timer = window.setTimeout(() => finish(false), 3200);
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin, { once: true });
   }
 
   function activate() {
@@ -195,57 +152,34 @@ function createController() {
       }
       phase = 'ready';
       publish(target);
-      monitorTimer = window.setTimeout(monitor, 400);
     }
     step();
   }
 
   function start(cached?: string | null) {
     generation++;
-    clearTimeout(monitorTimer);
-    sampling = false;
-    failures = stable = cooldown = 0;
-    automatic = defaults(tier);
-    const cache = parse(cached);
-    const saved = preferences(cache?.automatic);
-    const valid =
-      cache?.signature === signature &&
-      keys.every((key) => saved[key] !== 'auto') &&
-      cache?.interval >= 4 &&
-      cache.interval <= 17;
-    if (valid) {
-      automatic = saved as State;
-      interval = cache.interval;
+    clearTimeout(timer);
+    if (!calibrated) {
+      const cache = parse(cached);
+      const state = preferences(cache?.automatic);
+      if (cache?.signature === signature && keys.every((k) => state[k] !== 'auto')) {
+        automatic = state as State;
+        calibrated = true;
+      }
     }
     if (motion.matches) {
       phase = 'ready';
       publish({ ...safe });
       return;
     }
-    if (valid || tier === 'constrained' || keys.every((key) => prefs[key] !== 'auto')) {
+    if (!calibrated && tier === 'constrained') rememberProfile();
+    if (calibrated || keys.every((k) => prefs[k] !== 'auto')) {
       activate();
       return;
     }
     phase = 'checking';
     publish(resolveEffects(safe, prefs, false, gpu, blur));
-    if (document.hidden) return;
-    const token = generation;
-    // Do not wait indefinitely for rAF in throttled embedded browsers.
-    monitorTimer = window.setTimeout(() => {
-      if (token !== generation || phase !== 'checking' || document.hidden) return;
-      generation++;
-      sampling = false;
-      automatic = defaults('constrained');
-      activate();
-    }, 1200);
-    sample(320, (times) => {
-      clearTimeout(monitorTimer);
-      const stats = frameStats(times);
-      interval = stats.interval;
-      if (stats.slow) automatic = defaults(tier === 'high' ? 'standard' : 'constrained');
-      remember();
-      activate();
-    });
+    if (!document.hidden) calibrate();
   }
 
   function save(next: Preferences) {
@@ -259,24 +193,9 @@ function createController() {
     } catch {
       /* Changes still apply in memory. */
     }
-    if (reset) {
-      try {
-        sessionStorage.removeItem(sessionKey);
-      } catch {
-        /* Optional cache. */
-      }
-      gpu = !!navigator.gpu;
-      start();
-    } else if (phase === 'checking') start();
-    else {
-      generation++;
-      sampling = false;
-      activate();
-    }
+    start();
   }
 
-  window.addEventListener('scroll', monitor, { passive: true });
-  window.addEventListener('firestone-effect-visible', monitor);
   window.addEventListener('firestone-gpu-failed', () => {
     gpu = false;
     publish({ ...actual, heroGradient: 'static' });
@@ -290,10 +209,9 @@ function createController() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       generation++;
-      sampling = false;
+      clearTimeout(timer);
     } else if (phase === 'checking') start();
     else if (phase === 'activating') activate();
-    else monitor();
   });
   let resizeTimer = 0;
   window.addEventListener('resize', () => {
@@ -304,13 +222,15 @@ function createController() {
       if (signature === boot.signature) return;
       signature = boot.signature;
       tier = next;
+      automatic = defaults(tier);
+      calibrated = false;
       start();
     }, 300);
   });
   start(boot?.cached);
   return {
     getState: () => ({ ...actual }),
-    getDefaults: () => defaults(tier),
+    getDefaults: detected,
     getPreferences: () => ({ ...prefs }),
     getPhase: () => phase,
     getPerformanceTier: () => tier,

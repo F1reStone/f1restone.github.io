@@ -1,232 +1,41 @@
 ---
-import { t, getLocaleFromPath } from '@/i18n';
-const locale = getLocaleFromPath(Astro.originPathname);
-/**
- * Dialog Component
- * Accessible modal dialog with focus trap and keyboard navigation
- */
-import { cn } from '@/lib/cn';
+import type { ComponentProps } from 'astro/types';
+import ModalFrame from '../ModalFrame.astro';
+import Button from '../../form/Button/Button.astro';
 import Icon from '../../primitives/Icon/Icon.astro';
+import { getLocaleFromPath, t } from '@/i18n';
 
-interface Props {
-  id: string;
-  title?: string;
-  description?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  class?: string;
-}
-
-const { id, title, description, size = 'md', class: className } = Astro.props;
-
-const sizes = {
-  sm: 'max-w-sm',
-  md: 'max-w-lg',
-  lg: 'max-w-2xl',
-  xl: 'max-w-4xl',
-};
+type Props = ComponentProps<typeof ModalFrame>;
+const { id, title, description } = Astro.props;
+const locale = getLocaleFromPath(Astro.originPathname);
 ---
 
-<div
-  id={id}
-  class="fixed inset-0 z-50 hidden"
-  role="dialog"
-  aria-modal="true"
-  aria-labelledby={title ? `${id}-title` : undefined}
-  aria-describedby={description ? `${id}-description` : undefined}
-  data-dialog
->
-  {/* FireStone: [Inject the standard Liquid Glass backdrop and custom easing] */}
-  <div
-    class="fixed inset-0 bg-background/40 backdrop-blur-md opacity-0 transition-opacity duration-300 ease-[var(--ease-default)]"
-    data-dialog-backdrop
-    aria-hidden="true"
-  />
-
-  <div
-    class="fixed inset-0 flex items-center justify-center p-4 overflow-y-auto"
-    data-lenis-prevent
-  >
-    <div
-      class={cn(
-        'relative w-full',
-        sizes[size],
-        'bg-background rounded-3xl border border-border/50 shadow-2xl',
-        'scale-95 opacity-0 transition-all duration-300 ease-[var(--ease-default)]',
-        className
-      )}
-      data-dialog-panel
+<ModalFrame {...Astro.props}>
+  <div class="overflow-y-auto overscroll-contain p-6">
+    <Button
+      variant="outline"
+      icon
+      class="float-right -mt-2 -mr-2 ml-3"
+      data-dialog-close
+      aria-label={t('common.closeDialog', locale)}
     >
-      <button
-        type="button"
-        class={cn(
-          'absolute top-4 right-4 p-1.5 rounded-full text-foreground-muted glass-panel hover-glow-box hover-solid-fill',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-        )}
-        data-dialog-close
-        aria-label={t('common.closeDialog', locale)}
-      >
-        <Icon name="x" class="w-5 h-5" />
-      </button>
-
-      {(title || description) && (
-        <div class="p-6 pb-0">
-          {title && (
-            <h2 id={`${id}-title`} class="text-xl font-bold tracking-tight text-foreground pr-8">
-              {title}
-            </h2>
-          )}
-          {/* FireStone: [Ensure typography scale matches the refined small-text/leading-relaxed standard] */}
-          {description && (
-            <p
-              id={`${id}-description`}
-              class="mt-1 mb-3 text-xs leading-relaxed text-foreground-muted"
-              set:html={description}
-            />
-          )}
-        </div>
-      )}
-
-      <div class="p-6">
-        <slot />
-      </div>
-
-      <slot name="footer" />
+      <Icon name="x" class="size-5" />
+    </Button>
+    {title && (
+      <h2 id={`${id}-title`} class="text-xl font-bold text-foreground">
+        {title}
+      </h2>
+    )}
+    {description && (
+      <p
+        id={`${id}-description`}
+        class="mt-2 text-sm text-foreground-muted"
+        set:html={description}
+      />
+    )}
+    <div class="clear-both pt-4">
+      <slot />
     </div>
   </div>
-</div>
-
-<script>
-  function initDialogs() {
-    const dialogs = document.querySelectorAll<HTMLElement>('[data-dialog]');
-    dialogs.forEach((dialog) => {
-      if (dialog.dataset.dialogInit) return;
-      dialog.dataset.dialogInit = 'true';
-
-      const backdrop = dialog.querySelector<HTMLElement>('[data-dialog-backdrop]');
-      const panel = dialog.querySelector<HTMLElement>('[data-dialog-panel]');
-      const closeButtons = dialog.querySelectorAll('[data-dialog-close]');
-
-      let previousActiveElement: HTMLElement | null = null;
-      let closeTimeout: ReturnType<typeof setTimeout> | undefined;
-      let scrollLocked = false;
-
-      function lockPage() {
-        if (scrollLocked) return;
-        scrollLocked = true;
-        window.__firestoneScroll?.lock();
-      }
-
-      function unlockPage() {
-        if (!scrollLocked) return;
-        scrollLocked = false;
-        window.__firestoneScroll?.unlock();
-      }
-
-      function getFocusableElements(): HTMLElement[] {
-        return Array.from(
-          panel?.querySelectorAll<HTMLElement>(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-          ) || []
-        ).filter((el) => !el.hasAttribute('disabled'));
-      }
-
-      function trapFocus(e: KeyboardEvent) {
-        if (e.key !== 'Tab') return;
-
-        const focusable = getFocusableElements();
-        if (focusable.length === 0) return;
-
-        const firstFocusable = focusable[0];
-        const lastFocusable = focusable[focusable.length - 1];
-
-        if (e.shiftKey) {
-          if (document.activeElement === firstFocusable) {
-            e.preventDefault();
-            lastFocusable.focus();
-          }
-        } else {
-          if (document.activeElement === lastFocusable) {
-            e.preventDefault();
-            firstFocusable.focus();
-          }
-        }
-      }
-
-      function open() {
-        if (closeTimeout !== undefined) {
-          clearTimeout(closeTimeout);
-          closeTimeout = undefined;
-        }
-        previousActiveElement = document.activeElement as HTMLElement;
-        dialog.classList.remove('hidden');
-
-        requestAnimationFrame(() => {
-          backdrop?.classList.add('opacity-100');
-          panel?.classList.remove('scale-95', 'opacity-0');
-          panel?.classList.add('scale-100', 'opacity-100');
-
-          // Focus first focusable element
-          const focusable = getFocusableElements();
-          if (focusable.length > 0) {
-            focusable[0].focus();
-          }
-        });
-
-        lockPage();
-        document.addEventListener('keydown', trapFocus);
-      }
-
-      function close() {
-        if (dialog.classList.contains('hidden') || closeTimeout !== undefined) return;
-        backdrop?.classList.remove('opacity-100');
-        panel?.classList.add('scale-95', 'opacity-0');
-        panel?.classList.remove('scale-100', 'opacity-100');
-
-        // FireStone: [Matched the close timeout to 300ms to perfectly align with transition duration]
-        closeTimeout = setTimeout(() => {
-          closeTimeout = undefined;
-          dialog.classList.add('hidden');
-          unlockPage();
-          previousActiveElement?.focus();
-        }, 300);
-
-        document.removeEventListener('keydown', trapFocus);
-      }
-
-      // Expose methods on the element
-      (dialog as HTMLElement & { open?: () => void; close?: () => void }).open = open;
-      (dialog as HTMLElement & { open?: () => void; close?: () => void }).close = close;
-
-      // Close button handlers
-      closeButtons.forEach((btn) => {
-        btn.addEventListener('click', close);
-      });
-
-      // Backdrop click to close
-      backdrop?.addEventListener('click', close);
-
-      // Escape key to close
-      dialog.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          close();
-        }
-      });
-    });
-  }
-
-  // Global function to open dialogs by ID
-  type DialogElement = HTMLElement & { open?: () => void; close?: () => void };
-  (window as Window & { openDialog?: (id: string) => void }).openDialog = (id: string) => {
-    const dialog = document.getElementById(id) as DialogElement | null;
-    dialog?.open?.();
-  };
-
-  (window as Window & { closeDialog?: (id: string) => void }).closeDialog = (id: string) => {
-    const dialog = document.getElementById(id) as DialogElement | null;
-    dialog?.close?.();
-  };
-
-  initDialogs();
-  document.addEventListener('astro:page-load', initDialogs);
-</script>
+  <slot name="footer" />
+</ModalFrame>

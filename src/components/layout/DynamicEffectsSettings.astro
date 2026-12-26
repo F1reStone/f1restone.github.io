@@ -1,8 +1,10 @@
 ---
+import Switch from '@/components/ui/form/Switch/Switch.astro';
 import { choices, keys } from '@/lib/effectPolicy';
 import Button from '@/components/ui/form/Button/Button.astro';
 import SegmentedControl from '@/components/ui/form/SegmentedControl';
-import Dialog from '@/components/ui/overlay/Dialog/Dialog.astro';
+import SheetOption from '@/components/ui/overlay/BindSheet/SheetOption.astro';
+import BindSheet from '@/components/ui/overlay/BindSheet/BindSheet.astro';
 import { cn } from '@/lib/cn';
 import { getLocaleFromPath, t } from '@/i18n';
 
@@ -35,147 +37,140 @@ const text = (key: string) => t(`effects.${key}`, locale);
   </button>
 )}
 
-<Dialog
+<BindSheet
   id={dialogId}
   title={text('title')}
   description={text('description')}
-  size="md"
-  class="max-h-[calc(100dvh-2rem)] overflow-y-auto"
+  confirm={{ id: 'dynamic-effects-save', label: text('save') }}
 >
-  <div
-    class="divide-border/50 divide-y max-h-[max(8rem,calc(100dvh-19rem))] overflow-y-auto overscroll-contain px-1"
-    data-dynamic-effects-form
-    data-lenis-prevent
-  >
-    {keys.map((key) => (
-      <section class="grid gap-2 py-3" data-effect-setting={key}>
-        <div class="flex justify-between gap-2 items-center">
-          <h3 class="text-foreground text-sm font-sans tracking-normal normal-case font-medium">
-            {text(key)}
-          </h3>
-          <span class="text-foreground-muted text-xs shrink-0">
-            {text('current')} <output data-actual />
-          </span>
-        </div>
-        <p class="text-foreground-subtle text-xs leading-relaxed">{text(key + 'Description')}</p>
-        <SegmentedControl
-          options={['auto', ...choices[key]].map((value) => ({
-            value,
-            label: text('options.' + value),
-          }))}
-          value="auto"
-          ariaLabel={text(key)}
-          size="sm"
-          class="w-full"
-        />
-      </section>
-    ))}
+  <div class="divide-border/60 divide-y" data-dynamic-effects-form>
+    {keys.map((key) => {
+      const toggle = key === 'variableFont' || key === 'smoothScroll' || key === 'footerGradient';
+      return (
+        <SheetOption
+          data-effect-setting={key}
+          title={text(key)}
+          description={text(key + 'Description')}
+          controlId={toggle ? 'effect-' + key : undefined}
+          badge={key === 'variableFont' || key === 'smoothScroll' ? 'Beta' : undefined}
+        >
+          {toggle && <Switch slot="control" id={'effect-' + key} class="shrink-0" />}
+          {!toggle && (
+            <SegmentedControl
+              options={choices[key].map((value) => ({ value, label: text('options.' + value) }))}
+              value={choices[key][0]}
+              ariaLabel={text(key)}
+              size="sm"
+              class="w-full"
+            />
+          )}
+        </SheetOption>
+      );
+    })}
   </div>
-
-  <div slot="footer" class="grid grid-cols-2 gap-3 p-5 sm:px-6">
-    <Button variant="secondary" size="sm" fullWidth id="dynamic-effects-reset">
+  <div slot="footer" class="actions grid grid-cols-2 gap-3 p-5 sm:px-6">
+    <Button variant="outline" size="sm" id="dynamic-effects-reset">
       {text('reset')}
     </Button>
-    <Button variant="primary" size="sm" fullWidth id="dynamic-effects-save">
+    <Button variant="primary" size="sm" id="dynamic-effects-desktop-save">
       {text('save')}
     </Button>
   </div>
-</Dialog>
+</BindSheet>
 <style>
   [data-dynamic-effects-form] :global([data-segment-option]) {
     min-width: 0;
     padding-inline: 2px;
     overflow-wrap: anywhere;
   }
+  @media (orientation: portrait) and (max-width: 600px) {
+    .actions {
+      display: flex;
+      justify-content: center;
+      padding: 0 0 1rem;
+    }
+    .actions :global(#dynamic-effects-reset) {
+      min-width: 9rem;
+      min-height: 2.5rem;
+      background-color: var(--color-background);
+      box-shadow: 0 4px 18px rgb(0 0 0 / 12%);
+    }
+    .actions :global(#dynamic-effects-desktop-save) {
+      display: none;
+    }
+  }
 </style>
-<span class="hidden" data-dynamic-effects-dialog={dialogId} aria-hidden="true"></span>
-
 <script>
-  import { keys, preferences } from '@/lib/effectPolicy';
-  type EffectsWindow = Window & {
-    openDialog?: (id: string) => void;
-    closeDialog?: (id: string) => void;
-  };
-
-  function initDynamicEffectsSettings() {
-    const dialogMarker = document.querySelector<HTMLElement>('[data-dynamic-effects-dialog]');
-    const dialog = dialogMarker?.dataset.dynamicEffectsDialog
-      ? document.getElementById(dialogMarker.dataset.dynamicEffectsDialog)
-      : null;
-    if (!dialog || dialog.dataset.effectsInit) return;
-
-    dialog.dataset.effectsInit = 'true';
-    const effectsWindow = window as EffectsWindow;
-    const form = dialog.querySelector<HTMLElement>('[data-dynamic-effects-form]');
-    const resetButton = dialog.querySelector<HTMLButtonElement>('#dynamic-effects-reset');
-    const saveButton = dialog.querySelector<HTMLButtonElement>('#dynamic-effects-save');
+  import { choices, keys, preferences, type Effect } from '@/lib/effectPolicy';
+  document.querySelectorAll<HTMLElement>('[data-dynamic-effects-form]').forEach((form) => {
+    const dialog = form.closest<HTMLElement>('[data-dialog]');
+    if (!dialog) return;
     let draft = preferences();
-    const controls = Array.from(form?.querySelectorAll<HTMLElement>('[data-effect-setting]') ?? []);
-    const updateLabels = () => {
-      const state = window.__firestoneEffects?.getState();
-      if (!state || dialog?.classList.contains('hidden')) return;
-      controls.forEach((row, i) => {
-        const label = row.querySelector('output');
-        const selected = row.querySelector(`[data-segment-value="${state[keys[i]]}"]`);
-        if (label) label.textContent = selected?.textContent?.trim() ?? '';
-      });
-    };
-    const syncControls = () => {
-      controls.forEach((row, i) => {
-        const control = row.querySelector<
-          HTMLElement & { setValue?: (v: string, emit: boolean) => void }
-        >('[data-segmented-control]');
-        control?.setValue?.(draft[keys[i]], false);
-      });
-      updateLabels();
-    };
-    window.addEventListener('firestone-effects-change', updateLabels);
-
-    const openFromTrigger = (event: Event) => {
-      const eventTarget =
+    let dirty = false;
+    const controller = () => window.__firestoneEffects;
+    function sync() {
+      const defaults = controller()?.getDefaults();
+      if (!defaults) return;
+      for (const key of keys) {
+        const row = form.querySelector<HTMLElement>(`[data-effect-setting="${key}"]`)!;
+        const value = draft[key] === 'auto' ? defaults[key] : draft[key];
+        const input = row.querySelector('input');
+        if (input) {
+          input.checked = value === 'on' || value === 'dynamic';
+          input.setAttribute('aria-checked', String(input.checked));
+        }
+        row
+          .querySelector<HTMLElement & { setValue?: (v: string, emit: boolean) => void }>(
+            '[data-segmented-control]'
+          )
+          ?.setValue?.(value, false);
+      }
+    }
+    document.addEventListener('click', (event) => {
+      const trigger =
         event.target instanceof Element
           ? event.target.closest<HTMLElement>('[data-dynamic-effects-trigger]')
           : null;
-      if (!eventTarget) return;
-
-      const requestedDialog = eventTarget.dataset.dynamicEffectsTrigger;
-      if (requestedDialog && requestedDialog !== dialog.id) return;
-
+      if (
+        !trigger ||
+        (trigger.dataset.dynamicEffectsTrigger || 'dynamic-effects-settings') !== dialog.id
+      )
+        return;
       event.preventDefault();
-      draft = effectsWindow.__firestoneEffects?.getPreferences() ?? draft;
-      effectsWindow.openDialog?.(dialog.id);
-      syncControls();
-    };
-
-    document.addEventListener('click', openFromTrigger);
-    document.addEventListener(
-      'astro:before-swap',
-      () => {
-        document.removeEventListener('click', openFromTrigger);
-      },
-      { once: true }
-    );
-
-    form?.addEventListener('segmented-change', (event) => {
-      const target = event.target as HTMLElement | null;
-      const setting = target?.closest<HTMLElement>('[data-effect-setting]')?.dataset.effectSetting;
-      const value = (event as CustomEvent<{ value: string }>).detail?.value;
-      if (!setting || !value) return;
-
-      draft = preferences({ ...draft, [setting]: value });
+      dirty = false;
+      draft = controller()?.getPreferences() ?? preferences();
+      sync();
+      (window as Window & { openDialog?: (id: string) => void }).openDialog?.(dialog.id);
     });
-
-    resetButton?.addEventListener('click', () => {
+    window.addEventListener('firestone-effects-change', () => {
+      if (!dialog.classList.contains('hidden')) sync();
+    });
+    function change(event: Event) {
+      const target = event.target as HTMLElement;
+      const key = target.closest<HTMLElement>('[data-effect-setting]')?.dataset
+        .effectSetting as Effect;
+      if (!key) return;
+      const value =
+        target instanceof HTMLInputElement
+          ? choices[key][target.checked ? 0 : 1]
+          : (event as CustomEvent).detail.value;
+      draft = preferences({ ...draft, [key]: value });
+      dirty = true;
+    }
+    form.addEventListener('change', change);
+    form.addEventListener('segmented-change', change);
+    dialog.querySelector('#dynamic-effects-reset')?.addEventListener('click', () => {
       draft = preferences();
-      syncControls();
+      dirty = true;
+      sync();
     });
-
-    saveButton?.addEventListener('click', () => {
-      effectsWindow.__firestoneEffects?.setSettings(draft);
-      effectsWindow.closeDialog?.(dialog.id);
-    });
-  }
-
-  initDynamicEffectsSettings();
-  document.addEventListener('astro:page-load', initDynamicEffectsSettings);
+    dialog
+      .querySelectorAll('#dynamic-effects-save,#dynamic-effects-desktop-save')
+      .forEach((button) =>
+        button.addEventListener('click', () => {
+          if (dirty) controller()?.setSettings(draft);
+          (window as Window & { closeDialog?: (id: string) => void }).closeDialog?.(dialog.id);
+        })
+      );
+  });
 </script>

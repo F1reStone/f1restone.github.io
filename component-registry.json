@@ -378,13 +378,27 @@
       "category": "ui",
       "subcategory": "overlay",
       "files": [
+        "src/components/ui/overlay/ModalFrame.astro",
         "src/components/ui/overlay/Dialog/Dialog.astro",
         "src/components/ui/overlay/Dialog/index.ts"
       ],
       "dependencies": {
         "utilities": ["cn"],
-        "components": []
+        "components": ["button", "icon"]
       },
+      "premium": false
+    },
+    "bind-sheet": {
+      "name": "BindSheet",
+      "category": "ui",
+      "subcategory": "overlay",
+      "files": [
+        "src/components/ui/overlay/ModalFrame.astro",
+        "src/components/ui/overlay/BindSheet/BindSheet.astro",
+        "src/components/ui/overlay/BindSheet/SheetOption.astro",
+        "src/components/effects/ProgressiveBlur.astro"
+      ],
+      "dependencies": { "utilities": ["cn"], "components": ["button", "icon"] },
       "premium": false
     },
     "dropdown": {

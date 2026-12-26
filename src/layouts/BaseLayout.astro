@@ -11,7 +11,6 @@ import JsonLd from '@/components/seo/JsonLd.astro';
 import Analytics from '@/components/layout/Analytics.astro';
 import ConsentBanner from '@/components/ui/overlay/ConsentBanner';
 import DynamicEffectsSettings from '@/components/layout/DynamicEffectsSettings.astro';
-import Icon from '@/components/ui/primitives/Icon/Icon.astro';
 //import CursorTrail from '@/components/effects/CursorTrail.astro';
 import {
   createBreadcrumbSchema,
@@ -422,8 +421,7 @@ try {
               memory,
               touch,
               save,
-              Math.round(pixels / 500000),
-              devicePixelRatio,
+              pixels >= 5000000,
             ].join('/');
             if (touch || save || cores <= 8 || memory <= 4 || (pixels >= 5000000 && cores < 12))
               return 'constrained';
@@ -433,7 +431,7 @@ try {
         boot.tier = boot.detect();
         try {
           boot.saved = localStorage.getItem('firestone-effect-settings');
-          boot.cached = sessionStorage.getItem('firestone-effects-v2');
+          boot.cached = localStorage.getItem('firestone-effects-v3');
         } catch {
           boot.cached = null;
         }
@@ -489,145 +487,10 @@ try {
     {/* The dialog is mounted once here; Footer/Header can trigger it by id. */}
     <DynamicEffectsSettings showTrigger={false} />
 
-    <button
-      id="back-to-top"
-      aria-label={t('common.backToTop', locale)}
-      class="fixed bottom-6 right-6 z-50 h-12 w-12"
-      style="opacity:0;translate:0 2rem;pointer-events:none"
-    >
-      {/* Scroll-progress ring (rotated so arc starts at 12 o'clock) */}
-      <svg class="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
-        <circle
-          cx="24"
-          cy="24"
-          r="21"
-          fill="none"
-          stroke="currentColor"
-          class="text-border"
-          stroke-width="2"
-          opacity="0.5"
-        />
-        <circle
-          id="back-to-top-ring"
-          cx="24"
-          cy="24"
-          r="21"
-          fill="none"
-          stroke="currentColor"
-          class="text-foreground"
-          stroke-width="3.5"
-          stroke-linecap="round"
-          stroke-dasharray="131.95"
-          stroke-dashoffset="131.95"
-        />
-      </svg>
-      <span
-        class="absolute inset-[5px] flex items-center justify-center rounded-full glass-panel text-foreground-muted shadow-md hover-solid-fill hover-glow-box"
-        aria-hidden="true"
-      >
-        <Icon name="chevron-up" size="md" />
-      </span>
-    </button>
-
     <script>
       import { initSmoothScroll } from '@/lib/smoothScroll';
 
       initSmoothScroll();
-    </script>
-
-    <script>
-      import { scrollProgress } from '@/lib/scrollMetrics';
-      (function () {
-        const THRESHOLD = 400;
-        const CIRCUMFERENCE = 131.95;
-        function initBackToTop() {
-          const element = document.getElementById('back-to-top');
-          if (!element || element.dataset.bttInit) return;
-          const btn = element;
-          btn.dataset.bttInit = 'true';
-
-          const ring = document.getElementById('back-to-top-ring');
-          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          let ticking = false;
-          let visible = false;
-
-          // Ensure initial hidden state is applied via JS (guards against any cascade override)
-          btn.style.opacity = '0';
-          btn.style.translate = '0 2rem';
-          btn.style.pointerEvents = 'none';
-
-          function show() {
-            if (reducedMotion) {
-              btn.style.transition = 'none';
-            } else {
-              btn.style.transition =
-                'opacity 250ms cubic-bezier(0,0,0.2,1), translate 250ms cubic-bezier(0,0,0.2,1)';
-            }
-            btn.style.opacity = '1';
-            btn.style.translate = '0 0';
-            btn.style.pointerEvents = 'auto';
-            visible = true;
-          }
-
-          function hide() {
-            if (reducedMotion) {
-              btn.style.transition = 'none';
-            } else {
-              btn.style.transition =
-                'opacity 300ms cubic-bezier(0.4,0,1,1), translate 300ms cubic-bezier(0.4,0,1,1)';
-            }
-            btn.style.opacity = '0';
-            btn.style.translate = '0 2rem';
-            btn.style.pointerEvents = 'none';
-            visible = false;
-          }
-
-          function updateFrame() {
-            const scrollY = window.scrollY;
-            if (scrollY > THRESHOLD) {
-              const pct = scrollProgress(scrollY);
-              // The ring is hidden above the threshold; don't rewrite its
-              // stroke every frame while the button cannot be seen.
-              if (ring) {
-                ring.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - pct));
-              }
-              if (!visible) show();
-            } else {
-              if (visible) hide();
-            }
-            ticking = false;
-          }
-
-          function onScroll() {
-            if (!ticking) {
-              ticking = true;
-              requestAnimationFrame(updateFrame);
-            }
-          }
-
-          window.addEventListener('scroll', onScroll, { passive: true });
-          btn.addEventListener('click', function () {
-            if (window.__firestoneScroll) {
-              window.__firestoneScroll.scrollTo(0);
-            } else {
-              window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-            }
-          });
-
-          document.addEventListener(
-            'astro:before-swap',
-            function () {
-              window.removeEventListener('scroll', onScroll);
-            },
-            { once: true }
-          );
-
-          if (window.scrollY > THRESHOLD) onScroll();
-        }
-
-        document.addEventListener('astro:page-load', initBackToTop);
-        initBackToTop();
-      })();
     </script>
 
     <script>

@@ -1,0 +1,218 @@
+---
+import { cn } from '@/lib/cn';
+
+interface Props {
+  id: string;
+  title?: string;
+  description?: string;
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+}
+
+const { id, title, description, size = 'md', class: className } = Astro.props;
+
+const sizes = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+};
+---
+
+<div
+  id={id}
+  class="fixed inset-0 z-50 hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby={title ? `${id}-title` : undefined}
+  aria-describedby={description ? `${id}-description` : undefined}
+  data-dialog
+>
+  <div
+    class="fixed inset-0 bg-background/50 opacity-0 transition-opacity duration-300 ease-[var(--ease-default)]"
+    data-dialog-backdrop
+    aria-hidden="true"
+  />
+
+  <div
+    class="dialog-position fixed inset-0 flex items-center justify-center p-4"
+    data-lenis-prevent
+  >
+    <div
+      class={cn(
+        'relative isolate w-full overflow-hidden flex flex-col',
+        sizes[size],
+        'bg-background rounded-3xl border border-border/50 shadow-2xl',
+        'opacity-0',
+        className
+      )}
+      data-dialog-panel
+    >
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  [data-dialog-panel] {
+    max-height: 90dvh;
+    transform: scale(0.96);
+    transition:
+      transform 260ms var(--ease-fluid),
+      opacity 200ms,
+      height 260ms var(--ease-fluid);
+  }
+  [data-dialog-panel].opacity-100 {
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-dialog-panel],
+    [data-dialog-backdrop] {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initDialogs() {
+    const dialogs = document.querySelectorAll<HTMLElement>('[data-dialog]');
+    dialogs.forEach((dialog) => {
+      if (dialog.dataset.dialogInit) return;
+      dialog.dataset.dialogInit = 'true';
+
+      const backdrop = dialog.querySelector<HTMLElement>('[data-dialog-backdrop]');
+      const panel = dialog.querySelector<HTMLElement>('[data-dialog-panel]');
+      const closeButtons = dialog.querySelectorAll('[data-dialog-close]');
+
+      dialog.querySelector('.dialog-position')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) close();
+      });
+
+      let previousActiveElement: HTMLElement | null = null;
+      let closeTimeout: ReturnType<typeof setTimeout> | undefined;
+      let scrollLocked = false;
+
+      function lockPage() {
+        if (scrollLocked) return;
+        scrollLocked = true;
+        window.__firestoneScroll?.lock();
+      }
+
+      function unlockPage() {
+        if (!scrollLocked) return;
+        scrollLocked = false;
+        window.__firestoneScroll?.unlock();
+      }
+
+      function getFocusableElements(): HTMLElement[] {
+        return Array.from(
+          panel?.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          ) || []
+        ).filter(
+          (el) => !el.hasAttribute('disabled') && el.tabIndex >= 0 && el.getClientRects().length > 0
+        );
+      }
+
+      function trapFocus(e: KeyboardEvent) {
+        if (e.key !== 'Tab') return;
+
+        const focusable = getFocusableElements();
+        if (focusable.length === 0) return;
+
+        const firstFocusable = focusable[0];
+        const lastFocusable = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === firstFocusable) {
+            e.preventDefault();
+            lastFocusable.focus();
+          }
+        } else {
+          if (document.activeElement === lastFocusable) {
+            e.preventDefault();
+            firstFocusable.focus();
+          }
+        }
+      }
+
+      function open() {
+        if (closeTimeout !== undefined) {
+          clearTimeout(closeTimeout);
+          closeTimeout = undefined;
+        }
+        previousActiveElement = document.activeElement as HTMLElement;
+        dialog.dispatchEvent(new Event('dialog:open'));
+        dialog.classList.remove('hidden');
+
+        requestAnimationFrame(() => {
+          if (closeTimeout !== undefined) return;
+          backdrop?.classList.add('opacity-100');
+          panel?.classList.remove('opacity-0');
+          panel?.classList.add('opacity-100');
+
+          // Focus first focusable element
+          panel?.querySelector<HTMLElement>('[data-dialog-close]')?.focus({ preventScroll: true });
+        });
+
+        lockPage();
+        document.addEventListener('keydown', trapFocus);
+      }
+
+      function close() {
+        if (dialog.classList.contains('hidden') || closeTimeout !== undefined) return;
+        dialog.dispatchEvent(new Event('dialog:close'));
+        backdrop?.classList.remove('opacity-100');
+        panel?.classList.add('opacity-0');
+        panel?.classList.remove('opacity-100');
+
+        closeTimeout = setTimeout(
+          () => {
+            closeTimeout = undefined;
+            dialog.classList.add('hidden');
+            unlockPage();
+            previousActiveElement?.focus();
+          },
+          matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300
+        );
+
+        document.removeEventListener('keydown', trapFocus);
+      }
+
+      // Expose methods on the element
+      (dialog as HTMLElement & { open?: () => void; close?: () => void }).open = open;
+      (dialog as HTMLElement & { open?: () => void; close?: () => void }).close = close;
+
+      // Close button handlers
+      closeButtons.forEach((btn) => {
+        btn.addEventListener('click', close);
+      });
+
+      // Backdrop click to close
+      backdrop?.addEventListener('click', close);
+
+      // Escape key to close
+      dialog.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        }
+      });
+    });
+  }
+
+  // Global function to open dialogs by ID
+  type DialogElement = HTMLElement & { open?: () => void; close?: () => void };
+  (window as Window & { openDialog?: (id: string) => void }).openDialog = (id: string) => {
+    const dialog = document.getElementById(id) as DialogElement | null;
+    dialog?.open?.();
+  };
+
+  (window as Window & { closeDialog?: (id: string) => void }).closeDialog = (id: string) => {
+    const dialog = document.getElementById(id) as DialogElement | null;
+    dialog?.close?.();
+  };
+
+  initDialogs();
+  document.addEventListener('astro:page-load', initDialogs);
+</script>

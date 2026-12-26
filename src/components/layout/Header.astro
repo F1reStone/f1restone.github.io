@@ -1,4 +1,5 @@
 ---
+import ProgressiveBlur from '@/components/effects/ProgressiveBlur.astro';
 /**
  * Header Component
  * Navigation header with independent layout, background, and color options
@@ -261,11 +262,7 @@ const buttonId = `${menuId}-button`;
   style={`--header-top-color: ${topColor}; ${attrs.style ?? ''}`}
 >
   {background === 'progressive' && (
-    <div class="hdr-progressive-blur" aria-hidden="true">
-      {[1, 2, 3, 4, 5].map((layer) => (
-        <div class={`hdr-progressive-blur-layer hdr-progressive-blur-layer--${layer}`} />
-      ))}
-    </div>
+    <ProgressiveBlur />
   )}
   {(showSearch || (showMobileMenu && layout !== 'minimal')) && (
     <div class="hdr-menu-surface" aria-hidden="true" />
@@ -666,6 +663,9 @@ const buttonId = `${menuId}-button`;
       if (button.dataset.menuInit) return;
       button.dataset.menuInit = 'true';
 
+      const touch = matchMedia('(hover: none) and (pointer: coarse)');
+      const compactMotion = () =>
+        touch.matches && document.documentElement.dataset.effectDecorations !== 'full';
       let isOpen = false;
       let menuAnimation: Animation | undefined;
       let socialExits: Animation[] = [];
@@ -693,32 +693,34 @@ const buttonId = `${menuId}-button`;
 
       function animateMenu(opening: boolean) {
         const wasHidden = menu!.classList.contains('hidden');
-        const style = getComputedStyle(menu!);
-        const from = wasHidden
-          ? { opacity: '0', clipPath: 'inset(0 0 100% 0)' }
-          : {
-              opacity: style.opacity,
-              clipPath: style.clipPath === 'none' ? 'inset(0 0 0% 0)' : style.clipPath,
-            };
-        menuAnimation?.cancel();
-        menu!.classList.remove('hidden');
-        header.toggleAttribute('data-menu-expanded', opening);
+        const compact = compactMotion();
         const timing = headerMotionTiming();
-        // Reveal the panel without scaling its text or changing the page layout.
-        menuAnimation = menu!.animate(
-          [
-            from,
-            opening
-              ? { opacity: '1', clipPath: 'inset(0 0 0% 0)' }
-              : { opacity: '0', clipPath: 'inset(0 0 100% 0)' },
-          ],
-          timing
-        );
+        if (compact && timing.duration) timing.duration = opening ? 260 : 180;
+        const collapsed = compact
+          ? { opacity: 0, transform: 'translateY(-10px)' }
+          : { opacity: 0, clipPath: 'inset(0 0 100% 0)' };
+        const expanded = compact
+          ? { opacity: 1, transform: 'none' }
+          : { opacity: 1, clipPath: 'inset(0 0 0% 0)' };
+        // Capture the interpolated state only when reversing a running animation.
+        let from = opening ? collapsed : expanded;
+        if (!wasHidden && menuAnimation?.playState === 'running') {
+          const style = getComputedStyle(menu!);
+          from = compact
+            ? { opacity: Number(style.opacity), transform: style.transform }
+            : { opacity: Number(style.opacity), clipPath: style.clipPath };
+        }
+        menuAnimation?.cancel();
+        if (wasHidden) menu!.classList.remove('hidden');
+        header.toggleAttribute('data-menu-expanded', opening);
+        menuAnimation = menu!.animate([from, opening ? expanded : collapsed], timing);
         return menuAnimation.finished;
       }
 
       function open() {
         if (isOpen) return;
+        fitMenu();
+        const reversing = menu!.dataset.menuState === 'open';
         header.dispatchEvent(new Event('header:menu-open'));
         isOpen = true;
         lockPage();
@@ -729,7 +731,6 @@ const buttonId = `${menuId}-button`;
         menuIcon!.classList.add('hidden');
         closeIcon!.classList.remove('hidden');
 
-        fitMenu();
         menu!.inert = false;
         menu!.dataset.menuState = 'open';
         void animateMenu(true).then(
@@ -741,12 +742,17 @@ const buttonId = `${menuId}-button`;
           () => {}
         );
         // A reversed close keeps the same DOM/CSS state; restart each stagger explicitly.
-        menu!.getAnimations({ subtree: true }).forEach((animation) => {
-          if (animation instanceof CSSAnimation && animation.animationName === 'mobileMenuItemIn') {
-            animation.currentTime = 0;
-            animation.play();
-          }
-        });
+        if (reversing && !compactMotion()) {
+          menu!.getAnimations({ subtree: true }).forEach((animation) => {
+            if (
+              animation instanceof CSSAnimation &&
+              animation.animationName === 'mobileMenuItemIn'
+            ) {
+              animation.currentTime = 0;
+              animation.play();
+            }
+          });
+        }
         if (backdrop) {
           backdrop.classList.remove('pointer-events-none');
           backdrop.setAttribute('data-open', '');
@@ -765,7 +771,7 @@ const buttonId = `${menuId}-button`;
         if (menu!.contains(document.activeElement)) button!.focus();
         menu!.inert = true;
         backdrop?.removeAttribute('data-open');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!compactMotion() && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           socialExits = [...menu!.querySelectorAll<HTMLElement>('.mobile-menu-social')]
             .reverse()
             .map((item, index) => {
@@ -860,6 +866,11 @@ const buttonId = `${menuId}-button`;
 
       function onScroll() {
         if (ticking) return;
+        if (
+          !progressBar &&
+          window.scrollY > SCROLL_THRESHOLD === header.hasAttribute('data-scrolled')
+        )
+          return;
         ticking = true;
 
         requestAnimationFrame(() => {
@@ -975,134 +986,28 @@ const buttonId = `${menuId}-button`;
     z-index: 2;
   }
 
-  .hdr-progressive-blur {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 100%;
-    z-index: -1;
-    pointer-events: none;
-    border-radius: inherit;
-  }
-
-  /* Menu contrast changes must not recolour the glass being revealed underneath. */
-  header.invert-section > .hdr-progressive-blur {
-    --color-background: var(--surface-invert);
-  }
-
-  /* Keep opacity and masks on individual layers: a faded wrapper would become
-     a backdrop root and prevent its children from sampling the page behind it. */
-  .hdr-progressive-blur-layer,
-  .hdr-progressive-blur::after {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      opacity 400ms var(--ease-fluid),
-      visibility 400ms;
-  }
-
-  .hdr-progressive-blur::after {
-    content: '';
-    border-radius: inherit;
-    /* Fade the tint directly so a filter cannot soften the viewport edges or
-       extend the color beyond the header's height. */
-    background: linear-gradient(
-      to bottom in oklab,
-      color-mix(in oklab, var(--color-background) 65%, transparent) 0%,
-      color-mix(in oklab, var(--color-background) 62%, transparent) 12%,
-      color-mix(in oklab, var(--color-background) 56%, transparent) 25%,
-      color-mix(in oklab, var(--color-background) 45%, transparent) 40%,
-      color-mix(in oklab, var(--color-background) 32%, transparent) 55%,
-      color-mix(in oklab, var(--color-background) 20%, transparent) 70%,
-      color-mix(in oklab, var(--color-background) 7%, transparent) 85%,
-      transparent 100%
-    );
-  }
-
-  .hdr-progressive-blur-layer {
-    backdrop-filter: blur(var(--hdr-blur));
-    mask-image: var(--hdr-blur-mask);
-    mask-repeat: no-repeat;
-    mask-size: 100% 100%;
-  }
-
-  /* Safari 16.2–17 still needs the prefixed property until Safari 18. */
-  @supports (-webkit-backdrop-filter: blur(0px)) {
-    .hdr-progressive-blur-layer {
-      -webkit-backdrop-filter: blur(var(--hdr-blur));
+  /* A single moving panel avoids per-row layers and full-screen sampling on touch. */
+  @media (hover: none) and (pointer: coarse) {
+    /* Small glass controls otherwise keep sampling the scrolling page. */
+    html:not([data-effect-header-blur='high']) header .glass-panel {
+      backdrop-filter: none;
     }
-  }
-
-  /* Overlapping bands reproduce the reference's strong-to-soft blur profile. */
-  .hdr-progressive-blur-layer--1 {
-    --hdr-blur: 4px;
-    --hdr-blur-mask: linear-gradient(to bottom, transparent 40%, black 60% 80%, transparent 100%);
-  }
-
-  .hdr-progressive-blur-layer--2 {
-    --hdr-blur: 6px;
-    --hdr-blur-mask: linear-gradient(to bottom, transparent 20%, black 40% 60%, transparent 80%);
-  }
-
-  .hdr-progressive-blur-layer--3 {
-    --hdr-blur: 10px;
-    --hdr-blur-mask: linear-gradient(to bottom, transparent 0%, black 20% 40%, transparent 60%);
-  }
-
-  .hdr-progressive-blur-layer--4 {
-    --hdr-blur: 18px;
-    --hdr-blur-mask: linear-gradient(to bottom, black 0% 20%, transparent 40%);
-  }
-
-  .hdr-progressive-blur-layer--5 {
-    --hdr-blur: 34px;
-    --hdr-blur-mask: linear-gradient(to bottom, black 0%, transparent 20%);
-  }
-
-  /* 当页面发生滚动时，渐进式模糊平滑显现 */
-  header[data-scrolled] > .hdr-progressive-blur > .hdr-progressive-blur-layer,
-  header[data-scrolled] > .hdr-progressive-blur::after {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hdr-progressive-blur-layer,
-    .hdr-progressive-blur::after {
-      transition: none;
+    html:not([data-effect-header-blur='high']) .mobile-menu-backdrop {
+      backdrop-filter: none;
+      background: color-mix(in oklab, var(--background) 65%, transparent);
     }
-  }
-
-  /* Low quality uses only a tint. Never leave a partial blur stack on touch screens. */
-  html:not([data-effect-header-blur='high']) .hdr-progressive-blur-layer {
-    display: none;
-    backdrop-filter: none;
-  }
-  html:not([data-effect-header-blur='high']) .hdr-progressive-blur::after {
-    /* Extend the tint below the controls so the fade doesn't end at the bar edge. */
-    bottom: -55%;
-    background: color-mix(in oklab, var(--color-background) 86%, transparent);
-    mask-image: linear-gradient(
-      to bottom,
-      black 30%,
-      rgb(0 0 0 / 99%) 39%,
-      rgb(0 0 0 / 97%) 45%,
-      rgb(0 0 0 / 93%) 51%,
-      rgb(0 0 0 / 88%) 56%,
-      rgb(0 0 0 / 81%) 59%,
-      rgb(0 0 0 / 74%) 62%,
-      rgb(0 0 0 / 66%) 65%,
-      rgb(0 0 0 / 58%) 68%,
-      rgb(0 0 0 / 49%) 70%,
-      rgb(0 0 0 / 41%) 73%,
-      rgb(0 0 0 / 32%) 76%,
-      rgb(0 0 0 / 23%) 81%,
-      rgb(0 0 0 / 15%) 86%,
-      rgb(0 0 0 / 7%) 92%,
-      transparent 100%
-    );
+    html:not([data-effect-decorations='full']) [data-menu-state='open'] .mobile-menu-stagger {
+      animation: none;
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html:not([data-effect-decorations='full']) .hdr-menu-surface,
+      html:not([data-effect-decorations='full']) .mobile-menu-backdrop {
+        transition:
+          opacity 200ms ease-out,
+          visibility 200ms;
+      }
+    }
   }
 
   .mobile-menu-panel {

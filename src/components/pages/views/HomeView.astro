@@ -99,6 +99,7 @@ const posts = blogItems
             formats={['avif', 'webp']}
             widths={[720, 1440, 1920]}
             sizes="100vw"
+            fetchpriority="low"
             quality={88}
             fallbackFormat="webp"
             class="about-expand-image"
@@ -237,7 +238,17 @@ const posts = blogItems
       overflow: hidden;
       background: var(--color-background-secondary);
     }
-    .about-expand[data-about-active] .about-expand-surface {
+    /* The shell already provides the final width without JS on native scroll. */
+    :global(html:not([data-effect-scroll-motion='full'])) .about-expand-surface {
+      width: 100%;
+      left: 0;
+      transform: none;
+      border-radius: var(--about-expand-radius);
+    }
+
+    :global(html[data-effect-scroll-motion='full'])
+      .about-expand[data-about-active]
+      .about-expand-surface {
       will-change: transform;
     }
 
@@ -355,10 +366,12 @@ const posts = blogItems
       };
 
       const updateActivity = () => {
-        active = sections.some((section) => section.hasAttribute('data-about-active'));
+        active =
+          mode() === 'full' &&
+          !reduceMotion.matches &&
+          sections.some((section) => section.hasAttribute('data-about-active'));
         window.removeEventListener('scroll', schedule);
-        if (active && mode() === 'full' && !reduceMotion.matches)
-          window.addEventListener('scroll', schedule, { passive: true });
+        if (active) window.addEventListener('scroll', schedule, { passive: true });
         remeasure();
       };
       const observer = new IntersectionObserver(

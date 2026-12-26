@@ -1,4 +1,4 @@
-// Share a lazy measurement between the header and the back-to-top ring.
+// Measure the document lazily for the optional header progress bar.
 let maxScroll: number | undefined;
 let observing = false;
 export function scrollProgress(y: number) {

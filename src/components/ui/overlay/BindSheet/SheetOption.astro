@@ -1,0 +1,31 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'section'> {
+  title: string;
+  description: string;
+  controlId?: string;
+  badge?: string;
+}
+
+const { title, description, controlId, badge, ...attrs } = Astro.props;
+const Caption = controlId ? 'label' : 'span';
+---
+
+<section class="grid gap-3 py-3" {...attrs}>
+  <div class="flex items-center justify-between gap-4">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <Caption for={controlId} class="text-foreground text-sm font-semibold">{title}</Caption>
+        {badge && (
+          <span class="bg-muted text-foreground-muted rounded-full px-2 py-0.5 text-[0.6875rem] leading-normal font-medium whitespace-nowrap">
+            {badge}
+          </span>
+        )}
+      </div>
+      <p class="text-foreground-muted mt-1 text-xs leading-relaxed">{description}</p>
+    </div>
+    <slot name="control" />
+  </div>
+  <slot />
+</section>
