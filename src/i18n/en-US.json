@@ -230,8 +230,8 @@
     "namedTheme": "{name} theme"
   },
   "effects": {
-    "trigger": "Visual effects",
-    "title": "Visual effects",
+    "trigger": "Visual Effects",
+    "title": "Visual Effects",
     "description": "Reset defaults restores the settings recommended on your first visit.",
     "heroGradient": "Hero dynamic gradient",
     "heroGradientDescription": "Choose dynamic gradient or a still image. Not recommended on devices with limited GPU performance.",
@@ -257,7 +257,7 @@
     },
     "reset": "Reset defaults",
     "save": "Save",
-    "ariaLabel": "Visual effects settings",
+    "ariaLabel": "Visual Effects settings",
     "headerBlur": "Header blur",
     "headerBlurDescription": "Page and dialog headers use progressive blur on High and a tinted gradient on Low.",
     "scrollMotion": "Scroll effects",

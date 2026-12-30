@@ -23,13 +23,21 @@ import TechStack from '@/components/landing/TechStack.astro';
 
 // Fav game local images (600x900)
 import minecraftImg from '@/assets/about/minecraft.png';
+import gtaviImg from '@/assets/about/gta-vi.png';
+import helldivers2Img from '@/assets/about/helldivers-2.png';
+import alanwake2Img from '@/assets/about/alanwake-2.png';
+import controlImg from '@/assets/about/control.png';
+import battlefield1Img from '@/assets/about/battlefield-1.png';
+import battlefield3Img from '@/assets/about/battlefield-3.png';
+import battlefield4Img from '@/assets/about/battlefield-4.png';
+import battlefield5Img from '@/assets/about/battlefield-5.png';
 
 // FireStone: Fav game source (600x900)
 const favoriteGames = [
   {
     name: '《THE FINALS》',
     image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2076040/library_600x900_2x.jpg',
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2073850/bde08dae07fcb40376bd6c8bf8c17887e91f0072/library_capsule_2x.jpg',
     link: 'https://www.reachthefinals.com/',
   },
   {
@@ -39,16 +47,19 @@ const favoriteGames = [
     link: 'https://www.arcraiders.com/',
   },
   {
+    name: '《侠盗猎车手 VI》', image: gtaviImg, link: 'https://www.rockstargames.com/VI/',
+  },
+  {
     name: '《侠盗猎车手 V》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/271590/library_600x900_2x.jpg',
-    link: 'https://www.rockstargames.com/zh/gta-v',
+    link: 'https://www.rockstargames.com/zh/gta-v/',
   },
   {
     name: '《荒野大镖客：救赎 2》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/library_600x900_2x.jpg',
-    link: 'https://www.rockstargames.com/zh/reddeadredemption2',
+    link: 'https://www.rockstargames.com/zh/reddeadredemption2/',
   },
   {
     name: '《识质存在》',
@@ -63,41 +74,92 @@ const favoriteGames = [
     link: 'https://www.stellar-blade.com/',
   },
   {
-    name: '《蔚蓝档案》',
+    name: '《007 初露锋芒》',
     image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3557620/ae72bf133e6640facf0cbd184aacfaf4df0f215c/library_600x900_tchinese_2x.jpg',
-    link: 'https://bluearchive.jp/',
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3768760/31f0e1f6a7a822dcde079ed7717087ee46ef3bdb/library_capsule_schinese_2x.jpg',
+    link: 'https://ioi.dk/zh-hans/007firstlightgame/',
+  },
+  {
+    name: '《杀手：暗杀世界》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1659040/893b14fe999e64777ad2660cf88c52f1f403053f/library_capsule_2x.jpg',
+    link: 'https://ioi.dk/hitman/',
+  },
+  {
+    name: '《控制》', image: controlImg, link: 'https://controlgame.com/zh-Hans/',
+  },
+  {
+    name: '《控制：共振》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3669870/88f411df34e479ce8417b2786be5bf61ceeef598/library_capsule_schinese_2x.jpg',
+    link: 'https://controlgame.com/zh-Hans/',
+  },
+  {
+    name: '《心灵杀手 2》', image: alanwake2Img, link: 'https://www.alanwake.com/zh-chs/',
+  },
+  {
+    name: '《镜之边缘》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/17410/library_600x900_2x.jpg',
+    link: 'https://www.ea.com/games/mirrors-edge/mirrors-edge/',
   },
   {
     name: '《镜之边缘：催化剂》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1233570/library_600x900_2x.jpg',
-    link: 'https://www.ea.com/games/mirrors-edge/mirrors-edge-catalyst',
+    link: 'https://www.ea.com/games/mirrors-edge/mirrors-edge-catalyst/',
   },
   {
-    name: '《绝地潜兵 2》',
-    image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/553850/ca2a6c359af254e709c911ba46fc63eb3142effe/library_capsule_schinese.jpg',
-    link: 'https://www.arrowheadgamestudios.com/aboutarrowhead/games/',
+    name: '《战地风云 3》', image: battlefield3Img, link: 'https://www.ea.com/zh-hans/games/battlefield/battlefield-3/',
   },
-  { name: '《Minecraft》', image: minecraftImg, link: 'https://www.minecraft.net/zh-hans' },
+  {
+    name: '《战地风云 4》', image: battlefield4Img, link: 'https://www.ea.com/zh-hans/games/battlefield/battlefield-4/',
+  },
+  {
+    name: '《战地风云 1》', image: battlefield1Img, link: 'https://www.ea.com/zh-hans/games/battlefield/battlefield-1/',
+  },
+  {
+    name: '《战地风云 5》', image: battlefield5Img, link: 'https://www.ea.com/zh-hans/games/battlefield/battlefield-5/',
+  },
+  {
+    name: '《使命召唤：无尽战争》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/292730/library_600x900_2x.jpg',
+    link: 'https://www.callofduty.com/cn/zh/infinitewarfare/',
+  },
+  {
+    name: '《使命召唤：现代战争》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2000950/library_600x900_2x.jpg',
+    link: 'https://www.callofduty.com/cn/zh/modernwarfare/',
+  },
+  {
+    name: '《绝地潜兵 2》', image: helldivers2Img, link: 'https://www.arrowheadgamestudios.com/aboutarrowhead/games/',
+  },
+  { name: '《我的世界》', image: minecraftImg, link: 'https://www.minecraft.net/zh-hans/' },
   {
     name: '《无人深空》',
     image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/275850/7dff8d5fc26b169629c02b9d0f00c28c64cd525e/library_capsule_schinese_2x.jpg',
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/275850/b85980117803113cff0ac2d963b5610dc1c8b94e/library_capsule_schinese_2x.jpg',
     link: 'https://www.nomanssky.com/',
   },
   {
     name: '《深海迷航》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/264710/library_600x900_schinese_2x.jpg',
-    link: 'https://www.subnautica.com/zh-cn',
+    link: 'https://www.subnautica.com/zh-cn/',
+  },
+  {
+    name: '《深海迷航：冰点之下》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/848450/library_600x900_2x.jpg',
+    link: 'https://www.subnautica.com/zh-cn/',
   },
   {
     name: '《深海迷航 2》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1962700/2de7531ca6224cd52ea6c56ceae98a1bf7cafb1f/library_capsule_schinese_2x.jpg',
-    link: 'https://www.subnautica.com/zh-cn',
+    link: 'https://www.subnautica.com/zh-cn/',
   },
   {
     name: '《潜渊症》',
@@ -108,8 +170,20 @@ const favoriteGames = [
   {
     name: '《拆迁》',
     image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1167630/943e8110c7b4eafc6a02c87703ea5f6f8e2ef2ba/library_capsule_2x.jpg',
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1167630/library_600x900_2x.jpg',
     link: 'https://www.teardowngame.com/',
+  },
+  {
+    name: '《BeamNG.Drive》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/284160/5b9d29c96707cb4b3de0e75428255f7d7c319b7a/library_capsule_2x.jpg',
+    link: 'https://www.beamng.com/game/cn/',
+  },
+  {
+    name: '《极品飞车：不羁》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1846380/library_600x900_2x.jpg',
+    link: 'https://www.ea.com/zh-hans/games/need-for-speed/need-for-speed-unbound/',
   },
   {
     name: '《极限竞速：地平线 4》',
@@ -118,28 +192,22 @@ const favoriteGames = [
     link: 'https://forza.net/',
   },
   {
-    name: '《杀手：暗杀世界》',
-    image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1659040/893b14fe999e64777ad2660cf88c52f1f403053f/library_capsule_2x.jpg',
-    link: 'https://ioi.dk/hitman',
-  },
-  {
     name: '《死亡搁浅》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1190460/library_600x900_2x.jpg',
-    link: 'https://www.kojimaproductions.jp/zh-hans/death-stranding-dc',
+    link: 'https://www.kojimaproductions.jp/zh-hans/death-stranding-dc/',
+  },
+  {
+    name: '《死亡搁浅 2》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3280350/7d43f3df2fb732172fb27cf9ab35031fb1d6b4c8/library_capsule_2x.jpg',
+    link: 'https://www.kojimaproductions.jp/zh-hans/death-stranding-2/',
   },
   {
     name: '《半衰期：艾莉克斯》',
     image:
       'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/546560/library_600x900_2x.jpg',
-    link: 'https://www.half-life.com/zh-cn/alyx',
-  },
-  {
-    name: '《伊克西翁》',
-    image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1113120/library_600x900_2x.jpg',
-    link: 'https://www.kasedogames.com/ixion',
+    link: 'https://www.half-life.com/zh-cn/alyx/',
   },
   {
     name: '《边缘世界》',
@@ -148,10 +216,40 @@ const favoriteGames = [
     link: 'https://rimworldgame.com/',
   },
   {
-    name: '《生化危机 4 重制版》',
+    name: '《群星》',
     image:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2050650/library_600x900_2x.jpg',
-    link: 'https://www.residentevil.com/re4/zh-hans/',
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/281990/9fb67f416cc0043ce46d7cd3a45bbfc16232bf91/library_600x900_2x.jpg',
+    link: 'https://www.paradoxinteractive.com/zh-CN/games/stellaris/about/',
+  },
+  {
+    name: '《伊克西翁》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1113120/library_600x900_2x.jpg',
+    link: 'https://www.kasedogames.com/ixion/',
+  },
+  {
+    name: '《席德·梅尔的文明 VI》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/289070/library_600x900_2x.jpg',
+    link: 'https://2k.com/zh-CN/games/civilization/civ-vi/',
+  },
+  {
+    name: '《都市：天际线》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/255710/library_600x900_2x.jpg',
+    link: 'https://www.paradoxinteractive.com/zh-CN/games/cities-skylines/about/',
+  },
+  {
+    name: '《都市：天际线 2》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/949230/library_600x900_2x.jpg',
+    link: 'https://www.paradoxinteractive.com/zh-CN/games/cities-skylines-ii/about/',
+  },
+  {
+    name: '《蔚蓝档案》',
+    image:
+      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/3557620/ae72bf133e6640facf0cbd184aacfaf4df0f215c/library_600x900_tchinese_2x.jpg',
+    link: 'https://bluearchive.jp/',
   },
 ];
 ---
@@ -217,7 +315,7 @@ const favoriteGames = [
           <p class="text-[18px] text-foreground-muted leading-relaxed">
             平日里最大的兴趣就是打打游戏，有时也会在 Figma 里{' '}
             <span class="text-foreground-subtle/50">
-              <s>梦到啥做啥</s>
+              <s>梦到什么做什么</s>
             </span>{' '}
             做一些有趣的设计、拿 DaVinci Resolve 剪一些有的没的、Vibe Coding
             并落地一些脑中的奇思妙想（比如说这个网站或者{' '}
@@ -361,8 +459,7 @@ const favoriteGames = [
       <div class="flex flex-col gap-4 mt-4" data-reveal>
         <p class="flex items-center gap-1.5 pl-0.5 text-[11px] text-foreground-subtle">
           <Icon name="info" size="xs" />
-          点击上方游戏封面将跳转至对应游戏官网，这些第三方网站适用其各自的《隐私政策》，FireStone
-          不对第三方网站中的任何内容负责。所有商标均为其在美国及其他国家/地区的各自持有者所有。
+          点击上方游戏封面将跳转至对应游戏官网，这些第三方网站适用其各自的《隐私政策》，FireStone 不对第三方网站中的任何内容负责。所有商标均为其在美国和/或其他国家/地区的各自持有者所有。
         </p>
       </div>
     </div>
