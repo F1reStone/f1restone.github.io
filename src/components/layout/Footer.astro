@@ -147,10 +147,10 @@ const allNavItems: NavItem[] = navItems;
 // Resolved legal links: prop wins, otherwise fall back to nav.config.ts
 const resolvedLegalLinks: LegalLink[] = legalLinks ?? getLegalLinks(locale);
 
-// Process copyright text
-const currentYear = new Date().getFullYear();
+// Render a UTC fallback for static HTML and mark the year for local updates.
+const fallbackYear = new Date().getUTCFullYear();
 const processedCopyright = copyright
-  .replace('{year}', String(currentYear))
+  .replace('{year}', `<span data-copyright-year>${fallbackYear}</span>`)
   .replace('{siteName}', siteConfig.name);
 
 // FireStone: Added class names for legal links and separators for better styling control
@@ -825,6 +825,12 @@ const footerClasses = cn(footerVariants({ background }), className);
   </script>
 
   <script>
+    // Replace the static fallback using the visitor's time zone on page load.
+    const localYear = String(new Date().getFullYear());
+    document.querySelectorAll('footer [data-copyright-year]').forEach((element) => {
+      if (element.textContent !== localYear) element.textContent = localYear;
+    });
+
     type FooterMotion = 'static' | 'dynamic';
     type FooterQuality = 'low' | 'high';
 
